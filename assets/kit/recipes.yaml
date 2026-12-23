@@ -118,3 +118,123 @@
     - {name: Board, blocks: [sidebar-rail, work-header, board]}
     - {name: Week, blocks: [sidebar-rail, work-header, week]}
     - {name: Messages, blocks: [sidebar-rail, inbox]}
+- id: phone-order
+  for: [order ahead, pick up, takeaway, bakery app, coffee app, grocery, canteen, pre-order]
+  device: phone
+  screens:
+    - {name: Today, blocks: [phone-header, phone-hero-card, phone-carousel, phone-list, phone-tabs]}
+    - {name: Item, blocks: [phone-back, phone-detail]}
+    - {name: Order, blocks: [phone-back, bag]}
+    - {name: Ready, blocks: [phone-back, done]}
+- id: phone-shop
+  for: [shop app, marketplace app, second hand app, fashion app, buy and sell]
+  device: phone
+  screens:
+    - {name: Home, blocks: [phone-header, phone-carousel, product-grid, phone-tabs]}
+    - {name: Product, blocks: [phone-back, phone-detail]}
+    - {name: Bag, blocks: [phone-back, bag]}
+    - {name: Thanks, blocks: [phone-back, done]}
+- id: phone-booking
+  for: [appointment, booking app, salon app, clinic app, doctor, barber, table, class booking]
+  device: phone
+  screens:
+    - {name: Home, blocks: [phone-header, phone-hero-card, phone-list, phone-tabs]}
+    - {name: Choose a time, blocks: [phone-back, phone-days]}
+    - {name: Booked, blocks: [phone-back, done]}
+    - {name: Yours, blocks: [phone-header, phone-list, phone-tabs]}
+- id: phone-learn
+  for: [learn, language, learning app, quiz, flashcards, homework, exam, reading app]
+  device: phone
+  screens:
+    - {name: Welcome, blocks: [phone-welcome]}
+    - {name: Your goal, blocks: [phone-choices]}
+    - {name: Today, blocks: [phone-header, phone-ring, phone-list, phone-tabs]}
+    - {name: Progress, blocks: [phone-header, phone-chart, phone-days, phone-tabs]}
+- id: phone-travel
+  for: [trip, travel app, city guide, tour, transport, bus, train, taxi, itinerary]
+  device: phone
+  screens:
+    - {name: Explore, blocks: [phone-header, phone-hero-card, phone-carousel, phone-tabs]}
+    - {name: Place, blocks: [phone-back, phone-detail]}
+    - {name: Map, blocks: [phone-map, phone-tabs]}
+    - {name: My days, blocks: [phone-header, phone-days, phone-tabs]}
+- id: phone-home
+  for: [smart home, energy, water, garden, plants, pets, family, chores, household]
+  device: phone
+  screens:
+    - {name: Home, blocks: [phone-header, phone-hero-card, phone-list, phone-tabs]}
+    - {name: This week, blocks: [phone-header, phone-chart, phone-list, phone-tabs]}
+    - {name: Days, blocks: [phone-header, phone-days, phone-tabs]}
+- id: phone-work
+  for: [field work, inspection, delivery app, driver, farm app, courier, visits, rounds]
+  device: phone
+  screens:
+    - {name: Today, blocks: [phone-header, phone-ring, phone-list, phone-tabs]}
+    - {name: Map, blocks: [phone-map, phone-tabs]}
+    - {name: Stop, blocks: [phone-back, phone-detail]}
+    - {name: Messages, blocks: [phone-back, phone-chat]}
+- id: library
+  for: [library, archive, museum collection, catalogue, lending, tool library, borrow]
+  screens:
+    - {name: Home, blocks: [topbar-search, hero-search, cards-photo, posts, map-section, footer-columns]}
+    - {name: Catalogue, blocks: [topbar-search, page-title, results-filters, footer-columns]}
+    - {name: Item, blocks: [topbar-search, breadcrumbs, product-detail, questions, footer-columns]}
+    - {name: On loan, blocks: [topbar-search, page-title, table, footer-columns]}
+- id: health
+  for: [doctor, clinic, dentist, hospital, therapy, physiotherapy, patients, midwife, vet]
+  screens:
+    - {name: Home, blocks: [topbar, hero-split, features-list, team, questions, map-section, footer-columns]}
+    - {name: Book, blocks: [topbar, page-title, booking, footer-columns]}
+    - {name: Booked, blocks: [topbar, done, footer-line]}
+- id: property
+  for: [real estate, apartments, housing, rent, houses, land, architecture office]
+  screens:
+    - {name: Home, blocks: [topbar, hero-search, product-grid, map-section, quote-large, footer-columns]}
+    - {name: Homes, blocks: [topbar, page-title, results-filters, footer-columns]}
+    - {name: House, blocks: [topbar, breadcrumbs, booking, map-section, footer-columns]}
+    - {name: Ask, blocks: [topbar, form-page, footer-line]}
+- id: jobs
+  for: [jobs, careers, hiring, recruiting, freelancers, apprenticeship]
+  screens:
+    - {name: Home, blocks: [topbar, hero-search, names-row, steps, quotes-wall, footer-columns]}
+    - {name: Openings, blocks: [topbar, page-title, results-filters, footer-columns]}
+    - {name: Apply, blocks: [topbar, form-page, footer-line]}
+    - {name: Applicants, blocks: [topbar, work-header, board, footer-line]}
+- id: menu
+  for: [restaurant, bar, menu, reservations, food truck, catering, wine]
+  screens:
+    - {name: Home, blocks: [topbar-centered, hero-photo, price-list, quote-large, gallery, map-section, footer-big-name]}
+    - {name: Menu, blocks: [topbar-centered, page-title, price-list, art-band, footer-big-name]}
+    - {name: Book a table, blocks: [topbar-centered, booking, footer-line]}
+- id: maker
+  for: [ceramics, pottery, jewellery, handmade, craft, furniture, maker, atelier, tailor]
+  screens:
+    - {name: Home, blocks: [topbar-centered, hero-split, product-grid, feature-photo-right, quote-large, closing-photo, footer-big-name]}
+    - {name: Pieces, blocks: [topbar-centered, page-title, results-filters, footer-big-name]}
+    - {name: Piece, blocks: [topbar-centered, breadcrumbs, product-detail, feature-photo, footer-big-name]}
+    - {name: Bag, blocks: [topbar-centered, bag, footer-line]}
+- id: travel
+  for: [tour, safari, trips, guide, expedition, tourism, island, diving, nature reserve]
+  screens:
+    - {name: Home, blocks: [topbar, hero-photo, cards-photo, feature-photo, numbers, quotes-wall, closing-photo, footer-columns]}
+    - {name: Trips, blocks: [topbar, page-title, results-filters, footer-columns]}
+    - {name: Trip, blocks: [topbar, breadcrumbs, booking, timeline, map-section, footer-columns]}
+    - {name: Booked, blocks: [topbar, done, footer-line]}
+- id: customers
+  for: [customers, sales, accounting, inventory, stock, warehouse, membership, office]
+  screens:
+    - {name: Overview, blocks: [sidebar, work-header, stats, chart-main, activity]}
+    - {name: Stock, blocks: [sidebar, work-header, table]}
+    - {name: Entry, blocks: [sidebar, breadcrumbs, record]}
+    - {name: Messages, blocks: [sidebar, inbox]}
+- id: app-site
+  for: [app landing, app website, app launch, download, mobile product]
+  screens:
+    - {name: Home, blocks: [topbar, hero-phone, features-bento, feature-photo, quotes-wall, questions, closing-band, footer-columns]}
+    - {name: Help, blocks: [topbar, page-title, questions, form-page, footer-columns]}
+- id: sports-club
+  for: [club, football, gym, yoga studio, dance, sport, membership club, choir]
+  screens:
+    - {name: Home, blocks: [topbar, hero-photo, week, team, prices, closing-band, footer-columns]}
+    - {name: Classes, blocks: [topbar, page-title, results-filters, footer-columns]}
+    - {name: Join, blocks: [topbar, form-page, footer-line]}

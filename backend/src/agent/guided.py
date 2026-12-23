@@ -60,13 +60,13 @@ async def _json(h: Hands, system: str, asked: str, most: int = 2500, pictures: l
 def fitting(entries: list[Json], words: str, most: int) -> list[Json]:
     """Those whose description shares the most words with what was asked."""
     asked = set(re.findall(r"[a-zà-ÿ]{3,}", words.lower()))
-    asked |= {w.rstrip("s") for w in asked}
+    asked = {w.rstrip("s") for w in asked} - {"app", "website", "site", "mobile", "phone"}
 
     def score(entry: Json) -> float:
         total = 0.0
         for suits in entry["for"]:
-            parts = {w.rstrip("s") for w in str(suits).lower().split()}
-            if parts <= asked:
+            parts = {w.rstrip("s") for w in str(suits).lower().split()} - {"app", "website"}
+            if parts and parts <= asked:
                 total += 1 + len(parts)
             elif parts & asked:
                 total += 0.4
@@ -91,7 +91,7 @@ class Guided:
         phone = self.desk.device == "phone"
         await self.run.busy("Planning the screens")
         recipes = [r for r in self.kit.recipes if (r.get("device") == "phone") == phone]
-        recipes = fitting(recipes, asked, 3)
+        recipes = fitting(recipes, asked, 4)
         looks = fitting(self.kit.looks, asked, 9)
         plan = await _json(
             self.h,
@@ -102,7 +102,8 @@ class Guided:
                     "",
                     "Choose the plan that fits best and change its screens to suit. Plans:",
                     *(
-                        f"- {r['id']}: " + "; ".join(f"{s['name']} [{', '.join(s['blocks'])}]" for s in r["screens"])
+                        f"- {r['id']} (for {', '.join(map(str, r['for'][:5]))}): "
+                        + ", ".join(s["name"] for s in r["screens"])
                         for r in recipes
                     ),
                     "" if chosen else "Looks:",
@@ -142,7 +143,9 @@ class Guided:
         for i, base in enumerate(recipe["screens"][:4]):
             mine = told[i] if i < len(told) and isinstance(told[i], dict) else {}
             name = str(mine.get("name") or base["name"])[:28]
-            if name.lower() in {s["name"].lower() for s in screens}:
+            # Small models sometimes name a screen after a piece that's on it: "Header", "Days".
+            pieces = {w for b in base["blocks"] for w in (b, b.removeprefix("phone-"))}
+            if name.lower().replace(" ", "-") in pieces or name.lower() in {s["name"].lower() for s in screens}:
                 name = base["name"]
             screens.append(
                 {

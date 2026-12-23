@@ -223,6 +223,19 @@ def test_a_small_model_only_chooses_and_writes(app: App) -> None:
     assert not any(link["to"] is None for s in made["screens"] for link in s["links"])
 
 
+def test_screens_arent_named_after_the_pieces_on_them(app: App) -> None:
+    def script(body: Json) -> str:
+        if "Plans:" not in told(body):
+            return "{}"
+        assert "phone-header" not in told(body)
+        return json.dumps({"plan": "phone-order", "screens": [{"name": "Header"}, {"name": "Loaf"}, {"name": "Bag"}]})
+
+    app.plays(script)
+    project = app.project(device="phone")
+    app.runs(project, "A bakery app, order ahead", model=SMALL)
+    assert [s["name"] for s in app.get(project)["screens"]] == ["Today", "Loaf", "Order", "Ready"]
+
+
 @pytest.mark.parametrize("nonsense", ["", "I can't do that.", "{", "[]"])
 def test_a_confused_small_model_still_gives_screens(app: App, nonsense: str) -> None:
     app.plays(lambda _: nonsense)

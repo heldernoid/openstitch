@@ -45,7 +45,7 @@ def test_drawing_twice_changes_nothing() -> None:
 
 
 def test_looks_and_recipes_fit_the_kit() -> None:
-    assert len(KIT.looks) >= 30 and len(KIT.recipes) >= 15
+    assert len(KIT.looks) >= 30 and len(KIT.recipes) >= 30
     for look in KIT.looks:
         Design.model_validate(look["design"])
         assert look["for"] and look["name"]

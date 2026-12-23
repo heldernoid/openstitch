@@ -7,7 +7,6 @@ class Config(BaseSettings):
     # Ollama: http://localhost:11434 when running on host,
     #         http://host.docker.internal:11434 when inside Docker (set in docker-compose.yml)
     ollama_base_url: str = "http://localhost:11434"
-    ollama_default_model: str = "qwen2.5-coder:32b"
 
     # Optional cloud keys (empty string = disabled)
     openai_api_key: str = ""
