@@ -67,9 +67,9 @@ What we saw while building this, for one app of three or four screens:
 |---|---|---|---|
 | Claude Sonnet 5.6 | OpenRouter | 2 to 3 minutes | $0.40 to $0.65 |
 | gpt-6-luna | OpenRouter | 1½ minutes | about $0.01 |
-| qwen3.5:4b | Ollama, small laptop GPU | 4 to 6 minutes | nothing |
+| qwen3.5:4b | Ollama, small laptop GPU | 2 to 6 minutes | nothing |
 
-OpenRouter and Ollama are the ones we test with. OpenAI, Anthropic and Gemini keys work directly too. To start from a picture or a sketch, choose a model that can see.
+OpenRouter and Ollama are the ones we test with. Direct keys for OpenAI, Anthropic and Gemini are supported too, but this version hasn't been tried with them yet: tell us if something is off. To start from a picture or a sketch, choose a model that can see.
 
 ---
 

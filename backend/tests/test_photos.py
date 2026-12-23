@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from src.agent.kit import kit_home
 from src.agent.photos import Photos
 
