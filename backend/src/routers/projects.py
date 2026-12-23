@@ -397,7 +397,7 @@ async def export_files(desk: ADesk) -> Response:
 
 
 @router.get("/kit/{name}", response_class=HTMLResponse)
-async def show_block(name: str, look: str = "") -> str:
+async def show_block(name: str, studio: AStudio, look: str = "") -> str:
     """One kit block by itself, for browsing the kit."""
     from ..agent.design import Design
 
@@ -408,7 +408,7 @@ async def show_block(name: str, look: str = "") -> str:
     chosen = kit.look(look)
     design = Design.model_validate(chosen["design"]) if chosen else Design()
     body, _ = kit.expand(f"<body>{kit.write(name, block.sample)}</body>")
-    return page.assemble(body, design, {}, name)
+    return page.assemble(await studio.photos.fill(body), design, {}, name)
 
 
 @router.get("/kit")
