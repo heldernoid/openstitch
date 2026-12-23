@@ -134,6 +134,13 @@ class Desk:
         screens = [s for s in self.chosen if s.ours]
         return next((s for s in screens if s.name.lower() in _HOMES), screens[0] if screens else None)
 
+    @property
+    def old_head(self) -> str:
+        """Projects from before the agent keep the look their screens came with, until they get a design."""
+        if self.has_design:
+            return ""
+        return next((h for s in self.screens.values() if s.ours and (h := page.old_head(s.code, self.design))), "")
+
     def find(self, name: str) -> Screen | None:
         wanted = name.strip().lower()
         if wanted in self.screens:
@@ -170,7 +177,7 @@ class Desk:
             "device": self.device,
             "design": self.design.model_dump() if self.has_design else None,
             "vars": page.design_vars(self.design),
-            "head": page.head_of(self.design, self.name),
+            "head": self.old_head or page.head_of(self.design, self.name),
             "first": self.first.name if self.first else None,
             "parts": self.parts,
             "spent": self.spent,
@@ -273,7 +280,7 @@ class Desk:
             if device:
                 screen.device = device
             screen.framework = "html_tailwind"
-            screen.code = page.assemble(raw, self.design, self.parts, screen.name)
+            screen.code = page.assemble(raw, self.design, self.parts, screen.name, self.old_head)
             screen.updated_at = now()
             await self._write_screen(screen)
             await self._version(screen, change.author, note or ("Drawn" if fresh else "Changed"), model)
@@ -327,7 +334,7 @@ class Desk:
     async def _reassemble(self, which: list[Screen] | None = None) -> None:
         for s in which if which is not None else self.screens.values():
             if s.ours and s.code:
-                s.code = page.assemble(s.code, self.design, self.parts, s.name)
+                s.code = page.assemble(s.code, self.design, self.parts, s.name, self.old_head)
                 s.updated_at = now()
                 await self._write_screen(s)
 

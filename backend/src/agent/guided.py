@@ -208,7 +208,10 @@ class Guided:
         }
         for block in [b for b in self.kit.blocks if b in used & (_SHARED | _FOOT)]:
             holders = [s["name"] for s in screens if block in s["blocks"]]
-            words = written.get(block) or {"tabs": [p for p in places if p["goto"] in holders]}
+            tabs = [p for p in places if p["goto"] in holders]
+            if len(tabs) < 2:
+                tabs = [p for p, s in zip(places, screens, strict=True) if p in tabs or "bag" in s["blocks"]]
+            words = written.get(block) or {"tabs": tabs if len(tabs) > 1 else places[:3]}
             part = "footer" if block in _FOOT else "nav"
             if part in self.desk.parts:
                 continue

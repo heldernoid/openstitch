@@ -32,12 +32,12 @@ _NOTES = re.compile(r"<!--.*?-->", re.DOTALL)
 _BODY = re.compile(r"<body\b([^>]*)>(.*)</body\s*>", re.DOTALL | re.IGNORECASE)
 _CLASS = re.compile(r"\bclass=(\"[^\"]*\"|'[^']*')")
 _SCRIPT = re.compile(r"<script\b[^>]*>(.*?)</script\s*>", re.DOTALL | re.IGNORECASE)
-_ICON = re.compile(r"class=\"[^\"]*\bicon\b[^\"]*\"[^>]*>\s*([a-z0-9_]+)\s*<")
+_ICON = re.compile(r"class=\"[^\"]*\b(?:icon|material-symbols-\w+)\b[^\"]*\"[^>]*>\s*([a-z0-9_]+)\s*<")
 _TAILWIND = re.compile(
-    r"<script src=\"https://cdn\.tailwindcss\.com[^\"]*\"></script>\s*<script>tailwind\.config = .*?</script>",
+    r"<script\b[^>]*src=\"https://cdn\.tailwindcss\.com[^\"]*\"[^>]*></script>\s*<script[^>]*>\s*tailwind\.config\s*=.*?</script>",
     re.DOTALL,
 )
-_LINK = re.compile(r"<link rel=\"stylesheet\" href=\"(https://fonts\.googleapis\.com/[^\"]+)\">")
+_LINK = re.compile(r"<link\b[^>]*href=\"(https://fonts\.googleapis\.com/[^\"]+)\"[^>]*>")
 _SRC = re.compile(r"(<img\b[^>]*?\ssrc=)\"(https://[^\"]+)\"")
 _FACE = re.compile(r"@font-face\s*\{(.*?)\}", re.DOTALL)
 
@@ -66,7 +66,7 @@ def whole(desk: Desk, first: str = "") -> str:
             f'<template data-screen="{html.escape(s.name)}" data-class="{html.escape(own.group(1)[1:-1]) if own else ""}">\n'
             f"{inside}\n</template>"
         )
-    head = page.head_of(desk.design, desk.name)
+    head = desk.old_head or page.head_of(desk.design, desk.name)
     start = first or (desk.first.name if desk.first else "")
     # Tailwind only makes styles for classes it can see, and it can't see into templates.
     seen = f'<div hidden id="classes" class="{html.escape(" ".join(sorted(classes)))}"></div>'
@@ -129,7 +129,7 @@ async def _with_fonts(code: str) -> tuple[str, bool]:
     for link in _LINK.finditer(code):
         url = html.unescape(link.group(1))
         if "Material+Symbols" in url:
-            url = url.replace("&display=block", f"&icon_names={','.join(icons)}&display=block")
+            url = f"{re.sub(r'&display=[a-z]+', '', url)}&icon_names={','.join(icons)}&display=block"
         sheet = await web.get(url)
         css = await _faces(sheet[1].decode(), letters) if sheet else ""
         if css:

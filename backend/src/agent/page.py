@@ -318,9 +318,24 @@ def beside(body: str) -> str:
     return _SIDE.sub(r'\1<div class="lg:flex">\n\2\n<div class="min-w-0 flex-1">\3</div>\n</div>\n\4', body)
 
 
-def assemble(raw: str, design: Design, parts: dict[str, str], name: str) -> str:
+_HEAD = re.compile(r"<head\b[^>]*>(.*?)</head>", re.DOTALL | re.IGNORECASE)
+_OLD = '<meta name="openstitch" content="old">'
+
+
+def old_head(code: str, design: Design) -> str:
+    """The head of a screen from before there was a design. Its colours and fonts are only written there."""
+    found = _HEAD.search(code)
+    if not found or _OLD in found.group(1):
+        return found.group(0) if found else ""
+    if 'id="openstitch-design"' in found.group(1) or "tailwind" not in found.group(1):
+        return ""
+    variables = " ".join(f"{k}: {v};" for k, v in design_vars(design).items())
+    return f"<head>\n{_OLD}\n<style>:root {{ {variables} }}</style>\n{found.group(1).strip()}\n</head>"
+
+
+def assemble(raw: str, design: Design, parts: dict[str, str], name: str, head: str = "") -> str:
     body = beside(fill_parts(body_of(raw), parts, name))
-    return f'<!DOCTYPE html>\n<html lang="en">\n{head_of(design, name)}\n{body}\n</html>\n'
+    return f'<!DOCTYPE html>\n<html lang="en">\n{head or head_of(design, name)}\n{body}\n</html>\n'
 
 
 def body_text(code: str) -> str:

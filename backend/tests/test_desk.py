@@ -115,3 +115,25 @@ async def test_screens_stay_in_the_order_they_were_planned(desk: Desk) -> None:
             await desk.put(change, name, "<body><h1>x</h1></body>")
     await desk.in_order(["Find", "Evenings", "Never drawn"])
     assert [s.name for s in desk.chosen] == ["Find", "Evenings"] and desk.first and desk.first.name == "Find"
+
+
+async def test_old_screens_keep_their_look_until_there_is_a_design(desk: Desk) -> None:
+    from src.agent.app import whole
+
+    old = (
+        '<!DOCTYPE html><html><head><script src="https://cdn.tailwindcss.com"></script>'
+        "<script>tailwind.config={theme:{extend:{colors:{brandy:'#6c2bd9'}}}}</script></head>"
+        '<body class="p-8"><h1 class="text-brandy">Old</h1></body></html>'
+    )
+    async with desk.change("you", "Before the agent") as change:
+        home = await desk.put(change, "Home", "<body>Home</body>")
+    home.code = old
+    assert "brandy:'#6c2bd9'" in whole(desk) and "brandy:'#6c2bd9'" in desk.describe()["head"]
+    async with desk.change("you", "Words") as change:
+        await desk.put(change, "Home", old.replace(">Old<", ">New<"), ident=home.id)
+        await desk.put(change, "Prices", "<body>Prices</body>")
+    codes = [s.code for s in desk.screens.values()]
+    assert all(c.count("brandy:'#6c2bd9'") == 1 for c in codes) and ">New<" in codes[0]
+    async with desk.change("agent", "A look") as change:
+        await desk.restyle(change, Design())
+    assert not any("brandy:'" in s.code for s in desk.screens.values())
