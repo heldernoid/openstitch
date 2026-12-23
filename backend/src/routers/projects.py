@@ -12,13 +12,14 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse
-from PIL import Image, UnidentifiedImageError
+from PIL import Image
 from pydantic import BaseModel, Field, ValidationError
 
 from ..agent import app as prototype
 from ..agent import page, photos, starters
 from ..agent.desk import Desk, Screen, now
 from ..agent.kit import collapse, the_kit
+from ..agent.pictures import open_picture
 from ..agent.studio import Studio
 
 router = APIRouter(prefix="/api")
@@ -319,11 +320,9 @@ async def attach(studio: AStudio, request: Request) -> Json:
         data += piece
         if len(data) > 12 * 1024 * 1024:
             raise HTTPException(413, "That picture is over 12 MB. Try a smaller one.")
-    try:
-        image = Image.open(io.BytesIO(data))
-        image.load()
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        raise HTTPException(415, "That isn't a picture I can read. PNG, JPEG and WebP work.") from None
+    image = open_picture(data)
+    if image is None:
+        raise HTTPException(415, "That isn't a picture I can read. PNG, JPEG, WebP and GIF work.")
     if image.mode != "RGB":
         flat = Image.new("RGB", image.size, "white")
         flat.paste(image, mask=image.convert("RGBA").getchannel("A"))

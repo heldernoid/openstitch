@@ -16,12 +16,12 @@ from collections.abc import Iterable
 from typing import Any
 
 import structlog
-from PIL import Image, UnidentifiedImageError
 
 from . import page, photos
 from .desk import Desk
 from .eyes import eyes
 from .kit import kit_home
+from .pictures import open_picture
 from .web import web
 
 logger: structlog.BoundLogger = structlog.get_logger()
@@ -191,10 +191,10 @@ async def _with_photos(code: str) -> tuple[str, int]:
 
 
 def _smaller(data: bytes) -> str | None:
-    try:
-        image = Image.open(io.BytesIO(data)).convert("RGB")
-    except (UnidentifiedImageError, OSError):
+    opened = open_picture(data)
+    if opened is None:
         return None
+    image = opened.convert("RGB")
     image.thumbnail((1280, 1280))
     out = io.BytesIO()
     image.save(out, "WEBP", quality=74, method=4)

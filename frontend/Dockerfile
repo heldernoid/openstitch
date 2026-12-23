@@ -1,5 +1,5 @@
 # ---- Build stage ----
-FROM node:24-alpine AS builder
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS builder
 WORKDIR /app
 
 RUN npm install -g pnpm@12.29.0
@@ -18,7 +18,9 @@ ENV VITE_WS_BACKEND_URL=${VITE_WS_BACKEND_URL}
 RUN pnpm build
 
 # ---- Serve stage ----
-FROM nginx:alpine
+FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+# The base image is behind on security updates more often than not.
+RUN apk upgrade --no-cache
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 3000

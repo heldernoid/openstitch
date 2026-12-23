@@ -64,6 +64,11 @@ def test_pictures_come_in_and_other_things_do_not(app: App) -> None:
     good = app.client.post("/api/files", content=out.getvalue(), headers={"content-type": "image/png"})
     assert good.status_code == 201
     assert app.client.get(f"/api/files/{good.json()['name']}").status_code == 200
+    for rare in ("TIFF", "BMP", "PPM"):
+        # Pillow could, but its rare formats are where its security holes are.
+        out = io.BytesIO()
+        Image.new("RGB", (30, 30), "red").save(out, rare)
+        assert app.client.post("/api/files", content=out.getvalue()).status_code == 415
     bad = app.client.post("/api/files", content=b"<svg onload=alert(1)>", headers={"content-type": "image/png"})
     assert bad.status_code in (400, 415, 422)
 

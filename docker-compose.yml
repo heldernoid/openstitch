@@ -16,7 +16,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:7001/health"]
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:7001/health', timeout=4)"]
       interval: 10s
       timeout: 5s
       retries: 5
