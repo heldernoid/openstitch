@@ -237,7 +237,7 @@ function Bit({ event, live, open }: { event: RunEvent; live: boolean; open: bool
     case 'done':
       return <Done event={event} live={live} />
     case 'stopped':
-      return <p className="small">Stopped. What was drawn is kept.</p>
+      return <p className="small">Stopped.</p>
     case 'failed':
       return <p className="bad-text">{event.text}</p>
     default:
