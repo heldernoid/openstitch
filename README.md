@@ -61,11 +61,11 @@ Choose the model under the prompt. The agent works in one of two ways, depending
 - **Strong models draw freely.** They plan, draw and check with their own judgment
 - **Small models are led.** The code plans, from recipes and looks made beforehand, and the model chooses and writes the words. That is how a 4B model on a laptop makes a shop where everything works
 
-What we saw while building this, for one app of three or four screens:
+What we saw while building this, for one app of three to five screens:
 
 | Model | Where | Time | Cost |
 |---|---|---|---|
-| Claude Sonnet 5.6 | OpenRouter | 2 to 3 minutes | $0.40 to $0.65 |
+| Claude Sonnet 5.6 | OpenRouter | 2 to 4 minutes | $0.40 to $1.00 |
 | gpt-6-luna | OpenRouter | 1½ minutes | about $0.01 |
 | qwen3.5:4b | Ollama, small laptop GPU | 2 to 6 minutes | nothing |
 

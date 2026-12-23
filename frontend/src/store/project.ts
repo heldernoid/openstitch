@@ -44,6 +44,8 @@ export const useProject = create<ProjectState>((set, get) => {
       }
       return { project: next, stale }
     })
+    const { selected, select } = useUi.getState()
+    if (selected && !next.screens.some((x) => x.id === selected)) select(null)
     void lookAgain()
     void readHistory()
   }

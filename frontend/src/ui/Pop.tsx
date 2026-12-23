@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 interface PopProps {
   /** The button. It gets what it needs to open the menu. */
@@ -12,6 +12,29 @@ interface PopProps {
 export function Pop({ button, children, className = 'down end' }: PopProps): ReactElement {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLSpanElement>(null)
+  // Opens on the other side when there's no room for it, and never reaches past the window.
+  const fit = useCallback((pop: HTMLDivElement | null) => {
+    if (!pop || !box.current) return
+    const at = box.current.getBoundingClientRect()
+    const above = at.top - 16
+    const below = window.innerHeight - at.bottom - 16
+    const up = pop.classList.contains('up')
+    const [here, there] = up ? [above, below] : [below, above]
+    const flip = here < 320 && here < pop.offsetHeight && there > here
+    if (flip) {
+      pop.classList.toggle('up', !up)
+      pop.classList.toggle('down', up)
+    }
+    const own = parseFloat(getComputedStyle(pop).maxHeight)
+    const room = Math.max(160, flip ? there : here)
+    if (Number.isNaN(own) || own > room) {
+      pop.style.maxHeight = `${room}px`
+      if (pop.scrollHeight > room) pop.style.overflowY = 'auto'
+    }
+    const { left, right } = pop.getBoundingClientRect()
+    const aside = left < 8 ? 8 - left : Math.min(0, window.innerWidth - 8 - right)
+    if (aside) pop.style.translate = `${aside}px 0`
+  }, [])
   useEffect(() => {
     if (!open) return
     const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
@@ -34,7 +57,11 @@ export function Pop({ button, children, className = 'down end' }: PopProps): Rea
   return (
     <span className="anchor" ref={box}>
       {button({ 'aria-expanded': open, onClick: () => setOpen(!open) })}
-      {open && <div className={`pop ${className}`}>{children(() => setOpen(false))}</div>}
+      {open && (
+        <div ref={fit} className={`pop ${className}`}>
+          {children(() => setOpen(false))}
+        </div>
+      )}
     </span>
   )
 }

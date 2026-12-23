@@ -58,14 +58,22 @@ export const ScreenNode = memo(function ScreenNode({ id, data }: NodeProps<Sheet
   const warn = screen?.problems.length ?? 0
   return (
     <>
-      <div className="sheet-head" style={{ transform: 'scale(calc(1 / var(--zoom)))', width: 'calc(100% * var(--zoom))' }}>
-        <Icon name={data.device} size={16} />
-        <b>{data.name}</b>
-        {data.takeOf && <span className="take">a take</span>}
+      <div className={`sheet-head ${data.takeOf ? 'take' : ''}`} style={{ transform: 'scale(calc(1 / var(--zoom)))', width: 'calc(100% * var(--zoom))' }}>
+        {!data.takeOf && <Icon name={data.device} size={16} />}
+        <b title={data.name}>{data.name}</b>
         {warn > 0 && !drawing && <span className="warn-dot" title={`${warn} measured on this screen`} />}
         {data.takeOf && screen && (
-          <button type="button" className="btn small nodrag" onClick={() => void useProject.getState().keepTake(id)}>
-            Keep this one
+          <button
+            type="button"
+            className="btn small nodrag"
+            aria-label={`Keep ${data.name}`}
+            title="Use this version instead"
+            onClick={(e) => {
+              e.stopPropagation()
+              void useProject.getState().keepTake(id)
+            }}
+          >
+            Keep
           </button>
         )}
       </div>

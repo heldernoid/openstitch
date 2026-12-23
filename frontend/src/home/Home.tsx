@@ -6,7 +6,7 @@ import type { Device, ProjectCard } from '../lib/api'
 import { ago, count, DEVICES } from '../lib/words'
 import { useLibrary } from '../store/library'
 import { attempt, useUi } from '../store/ui'
-import { Cloth, Thread } from '../ui/Cloth'
+import { Thread } from '../ui/Cloth'
 import { Icon, IconButton } from '../ui/Icon'
 import { Logo } from '../ui/Logo'
 import { Pop } from '../ui/Pop'
@@ -58,7 +58,6 @@ export function Home(): ReactElement {
   return (
     <div className="home">
       <div className="cloth-wrap">
-        <Cloth />
         <header className="home-top">
           <Logo />
           <div className="home-tools">

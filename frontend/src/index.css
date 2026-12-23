@@ -31,7 +31,6 @@
 
   --cloth-ground: #1b2a6b;
   --cloth-motif: #c8322f;
-  --cloth-yolk: #f2b51d;
   --cloth-light: #f6f1e4;
   --cloth-night: #101a45;
 
@@ -64,9 +63,8 @@
   --good: #5cc796;
   --warn: #e7b04d;
   --bad: #ff8087;
-  --cloth-ground: #16215a;
+  --cloth-ground: #111a40;
   --cloth-motif: #a82a2a;
-  --cloth-yolk: #d79f17;
   --cloth-light: #ddd6c4;
   --cloth-night: #0a1030;
   --shadow-pop: 0 0 0 1px var(--border), 0 16px 40px rgb(0 0 0 / 0.5);
@@ -176,6 +174,8 @@ dialog.modal::backdrop { background: var(--veil); }
 .composer textarea { display: block; width: 100%; border: 0; background: none; resize: none; outline: none; line-height: 1.5; max-height: 40vh; overflow-y: auto; }
 .composer textarea::placeholder { color: var(--text-muted); }
 .composer-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.composer-row .anchor { min-width: 0; }
+.composer-row .send { flex: none; }
 .composer-row .room { flex: 1; min-width: 4px; }
 .picker-btn { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 34px; padding: 0 8px; border-radius: var(--r); color: var(--text-secondary); font-weight: 500; font-size: 13px; }
 .picker-btn:hover, .picker-btn[aria-expanded='true'] { background: var(--bg-subtle); color: var(--text); }
@@ -223,18 +223,18 @@ dialog.modal::backdrop { background: var(--veil); }
 /* ── Home ──────────────────────────────────────────────────────────────────── */
 
 .home { min-height: 100%; background: var(--bg-app); }
-.cloth-wrap { position: relative; isolation: isolate; color: var(--cloth-light); background: var(--cloth-ground); }
-.cloth-wrap > .cloth { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.home-top { display: flex; align-items: center; gap: 4px; padding: 14px 20px; }
-.home-top .logo { margin-inline-end: auto; background: var(--cloth-night); padding: 8px 14px 8px 10px; border-radius: 10px; }
-.home-tools { display: flex; align-items: center; padding: 3px; border-radius: 10px; background: var(--cloth-night); }
+/* Above the page, so what opens from it isn't covered by the projects. */
+.cloth-wrap { position: relative; z-index: 1; color: var(--cloth-light); background: var(--cloth-ground); border-bottom: 4px solid var(--cloth-motif); }
+.home-top { display: flex; align-items: center; gap: 4px; padding: 12px 20px; }
+.home-top .logo { margin-inline-end: auto; }
+.home-tools { display: flex; align-items: center; }
 .home-top .icon-btn, .home-top .btn { color: var(--cloth-light); background: none; border-color: transparent; }
-.home-top .icon-btn:hover, .home-top .btn:hover { background: var(--cloth-ground); color: var(--cloth-light); }
-.patch-wrap { display: grid; justify-items: center; padding: clamp(24px, 7vh, 88px) 20px clamp(40px, 10vh, 112px); }
-.patch { width: min(760px, 100%); background: var(--bg-surface); color: var(--text); border-radius: 18px; padding: 30px 30px 20px; box-shadow: 0 2px 0 rgb(0 0 0 / 0.25), 0 18px 50px rgb(0 0 0 / 0.35); }
+.home-top .icon-btn:hover, .home-top .btn:hover { background: var(--cloth-night); color: var(--cloth-light); }
+.patch-wrap { display: grid; justify-items: center; padding: clamp(16px, 4vh, 48px) 20px clamp(32px, 7vh, 72px); }
+.patch { width: min(760px, 100%); background: var(--bg-surface); color: var(--text); border-radius: 18px; padding: 30px 30px 20px; box-shadow: 0 12px 32px rgb(0 0 0 / 0.22); }
 .patch h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; }
 .patch .sub { margin-top: 8px; color: var(--text-secondary); font-size: 16px; max-width: 56ch; }
-.patch .composer { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; display: grid; gap: 12px; }
+.patch .composer { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .patch .composer textarea { font-size: 17px; min-height: 78px; }
 .patch .options { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .patch .options .seg { width: auto; }
@@ -253,7 +253,7 @@ dialog.modal::backdrop { background: var(--veil); }
 .card-face:hover { box-shadow: 0 0 0 2px var(--text); }
 .card-face img { width: 100%; border-radius: 6px 6px 0 0; box-shadow: var(--shadow-sheet); object-fit: cover; object-position: top; min-width: 0; flex: 1; height: 170px; }
 .card-face img.phone { flex: none; width: 84px; }
-.card-face .none { align-self: center; margin-top: -14px; color: var(--text-muted); }
+.card-face .none { align-self: center; margin-top: -14px; padding: 4px 12px; border-radius: 99px; background: var(--bg-surface); color: var(--text-secondary); }
 .card-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .card-row > div { min-width: 0; margin-inline-end: auto; }
 .card-row b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -332,7 +332,8 @@ dialog.modal::backdrop { background: var(--veil); }
 .sheet-head { position: absolute; bottom: 100%; left: 0; right: 0; display: flex; align-items: center; gap: 8px; transform-origin: bottom left; padding-bottom: 14px; cursor: grab; }
 .sheet-head b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet-head .warn-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
-.sheet-head .take { color: var(--text-muted); white-space: nowrap; }
+.sheet-head.take { flex-direction: column; align-items: flex-start; gap: 4px; padding-bottom: 8px; }
+.sheet-head.take b { max-width: 100%; }
 .sheet { position: relative; background: var(--bg-surface); box-shadow: var(--shadow-sheet); border-radius: 6px; overflow: hidden; }
 .sheet > img, .sheet > iframe { position: absolute; top: 0; left: 0; }
 .sheet > iframe { transform-origin: 0 0; }
