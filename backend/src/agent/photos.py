@@ -29,7 +29,8 @@ _SRC = re.compile(r"<img\b[^>]*?\ssrc=\"(https:[^\"]+)\"[^>]*\bdata-photo=")
 _API = "https://commons.wikimedia.org/w/api.php"
 _AGENT = {"User-Agent": "OpenStitch/1.0 (self-hosted design tool)"}
 _DULL = set(
-    "a an the of in on at with and for from by to photo picture image shot view beautiful modern close up".split()
+    "a an the of in on at with and for from by to photo picture image shot view beautiful modern close up "
+    "fresh new small big little warm cosy cozy handmade natural traditional local happy smiling young nice".split()
 )
 _SAME = {
     "woman": "portrait-woman",
@@ -112,7 +113,7 @@ def _stems(text: str) -> set[str]:
         if word in _DULL:
             continue
         word = _SAME.get(word, word)
-        out.add(re.sub(r"(?:ies|es|s)$", "", word) if len(word) > 4 and "-" not in word else word)
+        out.add(re.sub(r"(?:ies|es|ing|s)$", "", word) if len(word) > 4 and "-" not in word else word)
     return out
 
 
@@ -121,6 +122,7 @@ class Photos:
         told = yaml.safe_load(shelf.read_text()) if shelf.exists() else []
         self.shelf = [Photo(**p) for p in told or []]
         self._stems = [_stems(p.words) for p in self.shelf]
+        self._subjects = [_stems(" ".join(p.words.split()[:2])) for p in self.shelf]
         self._kept_at = kept
         self._kept: dict[str, list[dict[str, object]]] = {}
         if kept and kept.exists():
@@ -131,16 +133,18 @@ class Photos:
         self._turn = asyncio.Lock()
         self._last = self._quiet_until = 0.0
 
-    def on_shelf(self, words: str, used: set[str], enough: float = 0.5) -> Photo | None:
+    def on_shelf(self, words: str, used: set[str], enough: float = 0.55) -> Photo | None:
         wanted = _stems(words)
         if not wanted:
             return None
         best, score = None, 0.0
-        for photo, stems in zip(self.shelf, self._stems, strict=True):
+        for photo, stems, subject in zip(self.shelf, self._stems, self._subjects, strict=True):
             both = len(wanted & stems)
             if not both:
                 continue
-            got = both / len(wanted) + 0.02 * both - (0.45 if photo.url in used else 0) - 0.002 * len(stems)
+            # What it's a photo of comes first. What else is in it counts, but less.
+            about = 0.12 if wanted & subject else -0.12
+            got = both / len(wanted) + about + 0.02 * both - (0.45 if photo.url in used else 0) - 0.002 * len(stems)
             if got > score:
                 best, score = photo, got
         return best if score >= enough else None
