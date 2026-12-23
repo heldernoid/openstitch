@@ -8,12 +8,14 @@ import re
 import uuid
 import zipfile
 from typing import Annotated, Any, Literal
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field, ValidationError
 
+from ..agent import app as prototype
 from ..agent import page, photos
 from ..agent.desk import Desk, Screen, now
 from ..agent.kit import collapse, the_kit
@@ -322,8 +324,39 @@ def _slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "screen"
 
 
+@router.get("/projects/{project_id}/app", response_class=HTMLResponse)
+async def play(desk: ADesk, start: str = "") -> HTMLResponse:
+    """The screens as one app that works. This is what play mode shows."""
+    # Whatever a model wrote in there runs, but never as part of OpenStitch.
+    return HTMLResponse(
+        prototype.whole(desk, start),
+        headers={"Content-Security-Policy": "sandbox allow-scripts allow-forms allow-popups allow-modals"},
+    )
+
+
+@router.get("/projects/{project_id}/dead")
+async def dead(desk: ADesk) -> list[Json]:
+    """What can be pressed and does nothing."""
+    return [{"screen": d["screen"], "label": d["label"], "why": d["why"]} for d in await prototype.check(desk) or []]
+
+
 @router.get("/projects/{project_id}/export")
 async def export(desk: ADesk) -> Response:
+    """The whole app as one HTML file that needs nothing else, not even a connection."""
+    code, missing = await prototype.pack(desk)
+    return Response(
+        code,
+        media_type="text/html; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{_slug(desk.name)}.html"',
+            # So the page can say what still needs a connection.
+            "X-Missing": quote("; ".join(missing)),
+        },
+    )
+
+
+@router.get("/projects/{project_id}/export/files")
+async def export_files(desk: ADesk) -> Response:
     """The screens as files that link to each other, with the design as tokens and the photo credits."""
     screens = desk.chosen
     files: dict[str, str] = {}

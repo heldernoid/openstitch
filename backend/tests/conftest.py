@@ -27,6 +27,7 @@ from src.agent import photos as photos_module  # noqa: E402
 from src.agent.catalogue import Entry  # noqa: E402
 from src.agent.eyes import Look, Problem, eyes  # noqa: E402
 from src.agent.llm import LLM  # noqa: E402
+from src.agent.web import web  # noqa: E402
 
 Json = dict[str, Any]
 BIG = "openrouter/test/big"
@@ -101,7 +102,15 @@ def seen(monkeypatch: pytest.MonkeyPatch) -> list[Callable[[str], list[Problem]]
     async def yes(*_: Any) -> bool:
         return True
 
+    async def press(html: str, device: str) -> list[Json]:
+        return []
+
+    async def styles(html: str) -> str:
+        return ".btn{}"
+
     monkeypatch.setattr(eyes, "look", look)
+    monkeypatch.setattr(eyes, "press_everything", press)
+    monkeypatch.setattr(eyes, "styles", styles)
     monkeypatch.setattr(eyes, "can_see", yes)
     return judge
 
@@ -120,8 +129,12 @@ def offline(monkeypatch: pytest.MonkeyPatch) -> None:
     async def none(*_: Any) -> list[Any]:
         return []
 
+    async def nothing(url: str) -> None:
+        return None
+
     monkeypatch.setattr(catalogue_module.catalogue, "all", entries)
     monkeypatch.setattr(fonts, "exists", exists)
+    monkeypatch.setattr(web, "get", nothing)
     monkeypatch.setattr(photos_module, "_commons", none)
 
 

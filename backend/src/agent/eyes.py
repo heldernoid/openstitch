@@ -4,18 +4,23 @@ from __future__ import annotations
 
 import asyncio
 import io
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from urllib.parse import urlparse
+from typing import Any
 
 import structlog
 from PIL import Image
 from playwright.async_api import Browser, Page, Playwright, Route, async_playwright
 
 from .page import DEVICES
+from .web import web
 
 logger: structlog.BoundLogger = structlog.get_logger()
 
+_PRESS_JS = (Path(__file__).parent / "press.js").read_text()
+_USE_JS = (Path(__file__).parent / "use.js").read_text()
 _LOOK_JS = (Path(__file__).parent / "look.js").read_text()
 
 # Bars pinned to the bottom of the window belong at the bottom of the whole picture.
@@ -33,15 +38,6 @@ _SETTLE = """() => {
 }"""
 
 # A drawn page is untrusted. These are the only places it can reach.
-_HOSTS = {
-    "cdn.tailwindcss.com",
-    "fonts.googleapis.com",
-    "fonts.gstatic.com",
-    "images.unsplash.com",
-    "upload.wikimedia.org",
-    "thumb.wikimedia.org",
-}
-_KEEP = {"cdn.tailwindcss.com", "fonts.googleapis.com", "fonts.gstatic.com"}
 _TALLEST = 6000
 _FOR_MODEL = 1500  # longest side of one picture sent to a model
 
@@ -88,7 +84,6 @@ class Eyes:
         self._browser: Browser | None = None
         self._lock = asyncio.Lock()
         self._room = asyncio.Semaphore(3)
-        self._kept: dict[str, tuple[int, dict[str, str], bytes]] = {}
         self.why_not: str | None = None
 
     async def _open(self) -> Browser | None:
@@ -121,32 +116,17 @@ class Eyes:
         if url.startswith(("data:", "blob:", "about:")):
             await route.continue_()
             return
-        host = urlparse(url).hostname or ""
-        if not url.startswith("https://") or host not in _HOSTS:
-            await route.abort()
-            return
-        if host not in _KEEP:
-            await route.continue_()
-            return
         try:
-            if url not in self._kept:
-                answer = await route.fetch(timeout=15000)
-                if answer.status != 200:
-                    await route.fulfill(response=answer)
-                    return
-                kind = answer.headers.get("content-type", "")
-                self._kept[url] = (
-                    200,
-                    {"content-type": kind, "access-control-allow-origin": "*"},
-                    await answer.body(),
-                )
-            status, headers, body = self._kept[url]
-            await route.fulfill(status=status, headers=headers, body=body)
-        except Exception:
-            try:
+            got = await web.get(url)
+            if got is None:
                 await route.abort()
-            except Exception:
-                pass
+            else:
+                await route.fulfill(
+                    status=200, headers={"content-type": got[0], "access-control-allow-origin": "*"}, body=got[1]
+                )
+        except Exception:
+            # The page was closed while this was on its way.
+            pass
 
     async def look(self, html: str, device: str = "desktop") -> Look | None:
         """The page as a person would see it, or None when there's no browser here."""
@@ -184,6 +164,64 @@ class Eyes:
         if seen["words"] < 20:
             problems.insert(0, Problem("empty", "There is almost nothing on the page."))
         return Look(picture, width, full, problems)
+
+    # ── The whole app ─────────────────────────────────────────────────────────
+
+    @asynccontextmanager
+    async def _app(self, html: str, device: str) -> AsyncIterator[Page | None]:
+        browser = await self._open()
+        if browser is None:
+            yield None
+            return
+        width, height = DEVICES.get(device, DEVICES["desktop"])
+        async with self._room:
+            context = await browser.new_context(
+                viewport={"width": width, "height": height},
+                reduced_motion="reduce",
+                service_workers="block",
+                accept_downloads=False,
+            )
+            try:
+                page = await context.new_page()
+                await context.route("**/*", self._gate)
+                await self._load(page, html)
+                yield page
+            finally:
+                await context.close()
+
+    async def styles(self, html: str) -> str:
+        """The CSS Tailwind made for a page, so the page can do without Tailwind."""
+        async with self._app(html, "desktop") as page:
+            if page is None:
+                return ""
+            return str(
+                await page.evaluate(
+                    "() => [...document.querySelectorAll('style')].map(s => s.textContent)"
+                    ".find(t => t.includes('tailwindcss v') && t.length > 4000) || ''"
+                )
+            )
+
+    async def press_everything(self, html: str, device: str) -> list[dict[str, Any]] | None:
+        async with self._app(html, device) as page:
+            if page is None:
+                return None
+            return list(await page.evaluate(_PRESS_JS))
+
+    async def use(self, html: str, steps: list[dict[str, Any]], device: str) -> dict[str, Any] | None:
+        async with self._app(html, device) as page:
+            if page is None:
+                return None
+            told: list[str] = []
+            for step in steps[:12]:
+                told.append(str(await page.evaluate(_USE_JS, step)))
+            errors = await page.evaluate("() => window.openstitch.errors")
+            picture = await page.screenshot(type="jpeg", quality=80, animations="disabled")
+            return {
+                "told": told,
+                "errors": errors,
+                "at": await page.evaluate("() => openstitch.at"),
+                "picture": picture,
+            }
 
     async def _load(self, page: Page, html: str) -> None:
         await page.set_content(html, wait_until="domcontentloaded", timeout=20000)

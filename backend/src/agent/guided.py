@@ -14,7 +14,8 @@ from typing import Any
 
 import structlog
 
-from . import page
+from . import app, page
+from . import stitch as stitching
 from .desk import Screen
 from .director import as_state
 from .edits import NotFound
@@ -163,11 +164,16 @@ class Guided:
             about += "\nTrue on every screen: " + "; ".join(str(f) for f in plan["facts"][:8])
         done = await asyncio.gather(*(self._screen(s, about, names) for s in screens), return_exceptions=True)
         self.h.planned = []
+        await self.desk.in_order(names)
         failed = [str(r) for r in done if isinstance(r, BaseException)]
         if len(failed) == len(screens):
             raise next(r for r in done if isinstance(r, BaseException))
+        dead = await app.check(self.desk)
+        if dead:
+            await self.run.busy("Stitching the screens together")
+            await stitching.mend(self.desk, self.h.change, dead, boldly=True)
         look_names = [str(x["name"]) for x in looks if x["design"]["name"] != self.desk.design.name][:3]
-        summary = f"{self.desk.name} has {len(names) - len(failed)} screens: {', '.join(names)}. They're wired together, so press play to click through."
+        summary = f"{self.desk.name} has {len(names) - len(failed)} screens: {', '.join(names)}. It works: press play and use it."
         if failed:
             summary += " Not everything worked: " + " ".join(dict.fromkeys(failed))
         await self._done(

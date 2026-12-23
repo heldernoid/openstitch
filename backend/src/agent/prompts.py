@@ -57,9 +57,37 @@ photo with that subject is found for you. Give it a size with classes, such as a
 Links to other screens: data-goto="Exact Screen Name" on the <a> or <button>. That's how the prototype is wired, so \
 put it on everything that would lead somewhere, and only use names from the list of screens.
 Shared parts: <!--part:nav--> and <!--part:footer--> on their own stand for the shared header and footer.
-Small behaviour (tabs, menus, a counter) can be a few lines of inline <script>. The screen must look finished without it.
 Everything pressable is a real <button> or <a>, at least 44px tall on phones, and an icon on its own has an aria-label.
-It must work from 360px wide: single column first, then sm:, md:, lg:. Use min-h-screen, not 100vh."""
+It must work from 360px wide: single column first, then sm:, md:, lg:. Use min-h-screen, not 100vh.
+
+# It has to work
+People will use this as a real app: everything that looks pressable does something. You say what with attributes, and \
+the app does it. No script needed:
+- data-goto="Trips" goes to a screen; "back" goes back; "start" goes to the first one (the logo). In a list, the screen it \
+opens shows the item that was pressed: there, data-show="name", data-show="price", data-show="photo" on an element \
+take over that item's data-field with the same name.
+- data-open="new-trip" opens <dialog id="new-trip">…</dialog> on the same screen (class "sheet" or "drawer" for from below \
+or the side), or shows any hidden element with that id and data-floating, for menus. data-close closes it.
+- Tabs: data-tabs around buttons with data-tab="fees", and data-panel="fees" on what each one shows.
+- data-press on a button that is on or off (save, like, follow); data-on="Following" data-off="Follow" change its words. \
+data-pick around buttons or chips of which one is chosen (data-pick="many" for several). Style the chosen ones with \
+aria-pressed: and aria-selected: classes.
+- Lists that are the same on every screen: data-list="trips" on the box whose direct children are the items, and \
+data-field="name", "price", "detail", "photo", "qty", "when" on what's in an item. <form data-add="trips"> with inputs \
+named after those fields adds one (with data-goto to go there next). data-add="bag" on a button adds the item it's in to the bag. \
+In an item: data-remove, data-done on a checkbox, data-step="1" and "-1" for its qty.
+- What follows from a list: data-count="bag" (data-badge hides it at 0; "tasks:done" counts the done), \
+data-sum="bag:price", data-empty="bag" shows only when it's empty.
+- Finding: <input type="search" data-search="trips">; data-filters="trips" around chips, checkboxes or a select, matching \
+each item's data-tags="sea, easy" or its text; data-found="trips" is how many are left; data-none="trips" shows when none \
+are; <button data-sort="trips:price">.
+- data-say="Saved" shows a short message, on a button or a form. data-play="180" plays (with data-progress on a bar and \
+data-now on the time). data-drag on lists that cards move between. data-peek on an item without a screen of its own shows \
+it larger.
+Write the first state as it looks to begin with: real items in the lists, the first tab open, the rest with hidden.
+Kit blocks have all this in them already. For what these can't do, one <script> at the end of the body gets root (this \
+screen) and app (app.go("Trips"), app.say("Saved"), app.items("bag"), app.add("bag", {…}), app.onList("bag", fn)). The \
+screen must look finished without it."""
 
 KIT = """\
 # The kit
@@ -98,6 +126,11 @@ If they pointed at something, change that and nothing else.
 After drawing you get the pictures and what was measured. Look properly: is it what they asked for? Is the first thing \
 you see the most important? Is anything empty, crowded, repeated, cut off or off-key? Would you know this product from \
 its picture with the name covered? Fix what's wrong, then look again. Two rounds is usually enough.
+What you make gets used, not only looked at. It's one working app: people press through it, fill it in, and take it with \
+them as a file. So think of what they'd do from beginning to end, and put it in the briefs: which button leads where, what \
+opens, what gets added to what, what the other screens then show. Every button is pressed after you draw; stitch what does \
+nothing. Before you finish, use try_it to do the most important thing from start to end as a person would, and fix \
+what doesn't do what it says.
 Talk to the person in the language they wrote to you in, and write the screens in it too, unless they say otherwise.
 Don't ask when you can make a sensible guess. Guess, go on, and say so in finish. Only ask when the answer would change \
 everything and nothing hints at it.
@@ -105,7 +138,8 @@ End with finish. If something didn't work, say so there.
 
 Work with several tools in one turn when they don't depend on each other. Never write a screen's HTML in your message; \
 the painters do that from your brief. A good brief says what the screen is for, what's on it from top to bottom with \
-real content, which layout or blocks to use, and which screens it leads to. It doesn't list CSS."""
+real content, which layout or blocks to use, what every button does and which screens it leads to. Say the names of \
+shared lists (like bag, trips), so what is added on one screen is there on the others. It doesn't list CSS."""
 
 PAINTER = """\
 You paint one screen of a product, from the designer's brief, as HTML. It has to look like the work of a very good \

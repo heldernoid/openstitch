@@ -134,7 +134,7 @@ sample:
   pins: The workshop
   address: Rua da Rosa 118, Lisbon
   hours: [{label: Tuesday to Friday, value: "9 to 18"}, {label: Saturday, value: "10 to 14"}, {label: Sunday and Monday, value: Closed}]
-  button: {label: Get directions, icon: directions}
+  button: {label: Get directions, icon: directions, goto: Directions}
 -->
 <section class="tone-{{tone}} band"><div class="wrap grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-14"><div class="h-[320px] lg:h-[440px]"><kit-map type="{{map}}" pins="{{pins}}"></kit-map></div><div class="self-center"><h2 class="title">{{title}}</h2><p class="lead mt-4">{{address}}</p><dl class="mt-6">{{#hours}}<div class="flex justify-between gap-4 border-t border-border py-3"><dt>{{label}}</dt><dd class="font-semibold tabular-nums">{{value}}</dd></div>{{/hours}}</dl>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-6">{{#button.icon}}<span class="icon">{{button.icon}}</span>{{/button.icon}}{{button.label}}</a>{{/button}}</div></div></section>
 <!--/block-->

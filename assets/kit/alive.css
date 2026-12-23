@@ -1,0 +1,50 @@
+/* What only a working app needs. Everything else is in the screens' own styles. */
+html, body { height: 100%; }
+#app { min-height: 100%; }
+#app[data-device=phone] { position: relative; max-width: 30rem; margin-inline: auto; transform: translateZ(0); overflow-x: hidden; }
+@media (min-width: 40rem) {
+  body:has(#app[data-device=phone]) { background: rgb(var(--c-surface-alt)); overflow: hidden; }
+  #app[data-device=phone] { height: min(100vh, 56rem); min-height: 0; margin-block: max(0px, calc((100vh - 56rem) / 2)); overflow-y: auto; scrollbar-width: none;
+    --screen: min(100vh, 56rem); max-width: 26rem; box-shadow: 0 0 0 1px rgb(var(--c-border)), 0 30px 80px rgb(0 0 0 / .18); border-radius: 2rem; }
+}
+#app > .screen { min-height: var(--screen, 100vh); }
+#app[data-device=phone] > .screen { position: relative; }
+[hidden] { display: none !important; }
+dialog { margin: auto; border: 0; padding: 0; max-width: min(34rem, calc(100vw - 2rem)); width: 100%; max-height: calc(100dvh - 2rem); overflow: auto;
+  background: rgb(var(--c-surface)); color: rgb(var(--c-on-surface)); border-radius: calc(var(--r) * 2); box-shadow: 0 24px 80px rgb(0 0 0 / .3); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog[open] { animation: rise .22s cubic-bezier(.2, .8, .2, 1); }
+dialog.sheet { margin-bottom: 0; max-width: 30rem; border-end-start-radius: 0; border-end-end-radius: 0; }
+dialog.drawer { margin-inline-end: 0; margin-block: 0; height: 100dvh; max-height: none; max-width: min(26rem, 100vw); border-radius: 0; }
+dialog.drawer[open] { animation-name: slide; }
+.badge { position: absolute; inset-block-start: .125rem; inset-inline-end: .125rem; min-width: 1.125rem; padding-inline: .25rem; border-radius: 99px; background: rgb(var(--c-primary)); color: rgb(var(--c-on-primary)); font-size: .6875rem; line-height: 1.125rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.btn[data-press][aria-pressed=true] { background: rgb(var(--c-primary)); color: rgb(var(--c-on-primary)); border-color: transparent; }
+.peek { padding: 1.75rem; }
+.peek h2 { font-family: var(--f-headline); font-weight: var(--w-headline); font-size: 1.5rem; line-height: 1.2; margin: 0 2.5rem .75rem 0; }
+.peek p { margin: .375rem 0; }
+.peek dl { display: grid; grid-template-columns: auto 1fr; gap: .625rem 1.5rem; margin: 0; }
+.peek dt { color: rgb(var(--c-muted)); }
+.peek dd { margin: 0; font-weight: 600; }
+.peek img { width: 100%; height: auto; max-height: 18rem; object-fit: cover; border-radius: var(--r); margin-bottom: 1.25rem; }
+.peek > button { position: absolute; top: 1rem; right: 1rem; width: 2.75rem; height: 2.75rem; border: 0; background: none; color: inherit; cursor: pointer; }
+.is-done [data-field=name], .is-done [data-field=title] { text-decoration: line-through; opacity: .6; }
+.is-new { animation: arrive .5s cubic-bezier(.2, .8, .2, 1); }
+.is-moving { opacity: .92; cursor: grabbing; box-shadow: 0 16px 40px rgb(0 0 0 / .22); pointer-events: none; }
+.is-gap { opacity: .3; }
+[data-drag] > * { cursor: grab; }
+#say { position: fixed; inset-inline: 0; bottom: 1.5rem; z-index: 90; display: grid; justify-items: center; gap: .5rem; pointer-events: none; padding-inline: 1rem; }
+#app[data-device=phone] ~ #say { bottom: 6.5rem; }
+#say p { margin: 0; padding: .75rem 1.125rem; border-radius: var(--r); background: rgb(var(--c-on-background)); color: rgb(var(--c-background));
+  font-weight: 600; font-size: .9375rem; box-shadow: 0 10px 30px rgb(0 0 0 / .25); animation: rise .25s cubic-bezier(.2, .8, .2, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes slide { from { transform: translateX(100%); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(-8px); background-color: rgb(var(--c-accent) / .3); } }
+@keyframes leave { to { opacity: 0; } }
+@keyframes from-right { from { opacity: 0; transform: translateX(2rem); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-2rem); } }
+::view-transition-old(root) { animation: leave .12s ease-out both; }
+::view-transition-new(root) { animation: rise .24s cubic-bezier(.2, .8, .2, 1) both; }
+html[data-way=forward]::view-transition-new(root) { animation-name: from-right; }
+html[data-way=back]::view-transition-new(root) { animation-name: from-left; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+@media print { #say { display: none; } }

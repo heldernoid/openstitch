@@ -28,6 +28,9 @@ Author = Literal["you", "agent"]
 Json = dict[str, Any]
 
 
+_HOMES = {"home", "start", "today", "overview", "welcome", "início", "inicio", "startseite", "accueil"}
+
+
 def now() -> str:
     return datetime.now(UTC).isoformat()
 
@@ -125,6 +128,12 @@ class Desk:
         """The screens, without other takes of them that haven't been chosen."""
         return [s for s in self.screens.values() if not s.take_of]
 
+    @property
+    def first(self) -> Screen | None:
+        """Where the app starts: a home, or what was drawn first."""
+        screens = [s for s in self.chosen if s.ours]
+        return next((s for s in screens if s.name.lower() in _HOMES), screens[0] if screens else None)
+
     def find(self, name: str) -> Screen | None:
         wanted = name.strip().lower()
         if wanted in self.screens:
@@ -161,6 +170,8 @@ class Desk:
             "device": self.device,
             "design": self.design.model_dump() if self.has_design else None,
             "vars": page.design_vars(self.design),
+            "head": page.head_of(self.design, self.name),
+            "first": self.first.name if self.first else None,
             "parts": self.parts,
             "spent": self.spent,
             "screens": [self.as_json(s) for s in self.screens.values()],
@@ -360,6 +371,16 @@ class Desk:
         await self._write_screen(kept)
         await self.conn.commit()
         return kept
+
+    async def in_order(self, names: list[str]) -> None:
+        """Screens drawn side by side finish in any order. They belong in the order they were planned in."""
+        async with self.lock:
+            screens = [s for n in names if (s := self.find_exact(n))]
+            for s, at in zip(screens, sorted(s.created_at for s in screens), strict=True):
+                s.created_at = at
+                await self._write_screen(s)
+            self.screens = {s.id: s for s in sorted(self.screens.values(), key=lambda s: s.created_at)}
+            await self.conn.commit()
 
     async def place(self, spots: dict[str, tuple[float, float]]) -> None:
         for ident, (x, y) in spots.items():

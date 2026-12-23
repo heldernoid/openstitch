@@ -6,6 +6,8 @@
 {{^items}}…{{/items}}   when it isn't there
 {{.}}                   the item itself, when items are plain words
 {{items.length}}        how many there are
+{{../title}}            the block's own title, from inside an item
+{{amount|1}}            the amount, or 1 when there isn't any
 """
 
 from __future__ import annotations
@@ -14,7 +16,7 @@ import html
 import re
 from collections.abc import Mapping, Sequence
 
-_TAG = re.compile(r"\{\{\s*([#^/]?)\s*([\w.-]+|\.)\s*\}\}")
+_TAG = re.compile(r"\{\{\s*([#^/]?)\s*((?:\.\./)?[\w.-]+|\.)(?:\|([^{}]*))?\s*\}\}")
 
 
 class _Turn(dict[str, object]):
@@ -24,6 +26,8 @@ class _Turn(dict[str, object]):
 def _find(name: str, stack: Sequence[object]) -> object:
     if name == ".":
         return next((s for s in reversed(stack) if not isinstance(s, _Turn)), None)
+    if name.startswith("../"):
+        name, stack = name[3:], stack[:1]
     first, *rest = name.split(".")
     for scope in reversed(stack):
         if not isinstance(scope, Mapping):
@@ -76,7 +80,8 @@ def _render(template: str, at: int, stack: list[object], inside: str | None) -> 
                 raise ValueError(f"{{{{/{name}}}}} closes the wrong section")
             return "".join(out), at
         if not kind:
-            out.append(_text(_find(name, stack)))
+            value = _find(name, stack)
+            out.append(_text(value if _there(value) or value == 0 else tag.group(3) or value))
             continue
         value = _find(name, stack)
         start = at

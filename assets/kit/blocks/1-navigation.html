@@ -7,7 +7,7 @@ sample:
 -->
 <header class="tone-{{tone}} sticky top-0 z-40 border-b border-border">
   <div class="wrap flex min-h-16 items-center gap-6">
-    <a href="#" class="mr-auto flex min-h-10 items-center gap-2 font-headline text-lg font-bold">{{#brand.icon}}<span class="icon fill text-primary">{{brand.icon}}</span>{{/brand.icon}}{{brand.name}}</a>
+    <a href="#" data-goto="start" class="mr-auto flex min-h-10 items-center gap-2 font-headline text-lg font-bold">{{#brand.icon}}<span class="icon fill text-primary">{{brand.icon}}</span>{{/brand.icon}}{{brand.name}}</a>
     <nav class="hidden items-center gap-1 md:flex" aria-label="Main">{{#links}}<a href="#" data-goto="{{goto}}" class="rounded px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-on-background aria-[current=page]:text-on-background aria-[current=page]:underline aria-[current=page]:decoration-primary aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">{{label}}</a>{{/links}}</nav>
     {{#button}}<a href="#" data-goto="{{button.goto}}" class="btn btn-small">{{button.label}}</a>{{/button}}
     <details class="relative md:hidden"><summary class="grid h-11 w-11 cursor-pointer list-none place-items-center" aria-label="Menu"><span class="icon">menu</span></summary>
@@ -27,7 +27,7 @@ sample:
 <header class="tone-{{tone}} border-b border-border">
   <div class="wrap grid min-h-20 grid-cols-[1fr_auto_1fr] items-center gap-4">
     <nav class="hidden gap-6 text-sm font-medium md:flex" aria-label="Main">{{#left}}<a href="#" data-goto="{{goto}}" class="py-2 hover:text-primary aria-[current=page]:text-primary">{{label}}</a>{{/left}}</nav>
-    <a href="#" class="col-start-1 py-2 font-headline text-2xl md:col-start-2 md:text-3xl" style="font-weight:var(--w-headline);letter-spacing:var(--track);text-transform:var(--case)">{{brand.name}}</a>
+    <a href="#" data-goto="start" class="col-start-1 py-2 font-headline text-2xl md:col-start-2 md:text-3xl" style="font-weight:var(--w-headline);letter-spacing:var(--track);text-transform:var(--case)">{{brand.name}}</a>
     <div class="col-start-3 flex items-center justify-end gap-1 text-sm font-medium"><span class="mr-4 hidden gap-6 md:flex">{{#right}}<a href="#" data-goto="{{goto}}" class="py-2 hover:text-primary aria-[current=page]:text-primary">{{label}}</a>{{/right}}</span>{{#actions}}<a href="#" data-goto="{{goto}}" aria-label="{{label}}" class="grid h-11 w-11 place-items-center rounded-full hover:bg-surface"><span class="icon">{{icon}}</span></a>{{/actions}}</div>
   </div>
 </header>
@@ -43,7 +43,7 @@ sample:
 -->
 <header class="tone-{{tone}} border-b border-border">
   <div class="wrap flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
-    <a href="#" class="flex min-h-10 items-center gap-2 font-headline text-xl font-bold"><span class="icon fill text-primary">{{brand.icon}}</span>{{brand.name}}</a>
+    <a href="#" data-goto="start" class="flex min-h-10 items-center gap-2 font-headline text-xl font-bold"><span class="icon fill text-primary">{{brand.icon}}</span>{{brand.name}}</a>
     <label class="relative order-last w-full md:order-none md:w-auto md:flex-1"><span class="sr-only">Search</span><span class="icon absolute left-3 top-1/2 -translate-y-1/2 text-muted">search</span><input type="search" class="field" style="padding-left:2.75rem" placeholder="{{search}}"></label>
     <div class="ml-auto flex gap-1">{{#actions}}<a href="#" data-goto="{{goto}}" aria-label="{{label}}" class="flex min-h-11 items-center gap-2 rounded px-3 text-sm font-medium hover:bg-surface"><span class="icon">{{icon}}</span><span class="hidden sm:inline">{{label}}</span></a>{{/actions}}</div>
   </div>
@@ -62,7 +62,7 @@ sample:
   person: {name: Amina Sitoe, role: Owner}
 -->
 <aside class="tone-{{tone}} shrink-0 border-b border-border lg:w-64 lg:border-b-0 lg:border-r"><div class="flex flex-col lg:sticky lg:top-0 lg:h-screen">
-  <a href="#" class="flex items-center gap-2.5 px-5 pt-5 font-headline text-lg font-bold"><span class="grid h-9 w-9 place-items-center rounded bg-primary text-on-primary"><span class="icon fill">{{brand.icon}}</span></span>{{brand.name}}</a>
+  <a href="#" data-goto="start" class="flex items-center gap-2.5 px-5 pt-5 font-headline text-lg font-bold"><span class="grid h-9 w-9 place-items-center rounded bg-primary text-on-primary"><span class="icon fill">{{brand.icon}}</span></span>{{brand.name}}</a>
   <nav class="no-bar flex gap-1 overflow-x-auto p-3 lg:mt-3 lg:flex-1 lg:flex-col" aria-label="Main">{{#links}}<a href="#" data-goto="{{goto}}" class="flex min-h-11 items-center gap-3 whitespace-nowrap rounded px-3 text-sm font-medium text-muted transition-colors hover:text-on-background aria-[current=page]:bg-primary/10 aria-[current=page]:text-on-background"><span class="icon">{{icon}}</span>{{label}}{{#count}}<span class="ml-auto rounded-full bg-primary px-2 text-xs font-bold leading-5 text-on-primary">{{count}}</span>{{/count}}</a>{{/links}}<span class="hidden flex-1 lg:block"></span>{{#more}}<a href="#" data-goto="{{goto}}" class="flex min-h-11 items-center gap-3 whitespace-nowrap rounded px-3 text-sm font-medium text-muted hover:text-on-background aria-[current=page]:bg-primary/10 aria-[current=page]:text-on-background"><span class="icon">{{icon}}</span>{{label}}</a>{{/more}}</nav>
   {{#person}}<div class="hidden items-center gap-3 border-t border-border p-4 lg:flex"><kit-avatar name="{{person.name}}" size="36"></kit-avatar><div class="min-w-0 text-sm"><p class="truncate font-semibold">{{person.name}}</p><p class="truncate text-muted">{{person.role}}</p></div></div>{{/person}}
 </div></aside>
@@ -96,7 +96,7 @@ sample:
 <footer class="tone-{{tone}}">
   <div class="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_2fr]">
     <div><p class="flex items-center gap-2 font-headline text-xl font-bold">{{#brand.icon}}<span class="icon fill text-primary">{{brand.icon}}</span>{{/brand.icon}}{{brand.name}}</p><p class="mt-3 max-w-xs text-muted">{{text}}</p></div>
-    <div class="grid grid-cols-2 gap-8 sm:grid-cols-3">{{#columns}}<div><h2 class="text-sm font-bold">{{title}}</h2><ul class="mt-2">{{#links}}<li><a href="#" data-goto="{{goto}}" class="inline-block py-2.5 text-sm text-muted md:py-1.5 hover:text-on-background">{{label}}</a></li>{{/links}}</ul></div>{{/columns}}</div>
+    <div class="grid grid-cols-2 gap-8 sm:grid-cols-3">{{#columns}}<div><h2 class="text-sm font-bold">{{title}}</h2><ul class="mt-2">{{#links}}<li>{{#goto}}<a href="#" data-goto="{{goto}}" class="inline-block py-2.5 text-sm text-muted md:py-1.5 hover:text-on-background">{{label}}</a>{{/goto}}{{^goto}}<span class="inline-block py-2.5 text-sm text-muted md:py-1.5">{{label}}</span>{{/goto}}</li>{{/links}}</ul></div>{{/columns}}</div>
   </div>
   <div class="wrap border-t border-border py-5 text-sm text-muted">{{small}}</div>
 </footer>
@@ -111,7 +111,7 @@ sample:
   small: Rua da Mesquita 14, Maputo
 -->
 <footer class="tone-{{tone}} overflow-hidden">
-  <div class="wrap flex flex-wrap items-center justify-between gap-4 pt-12"><nav class="flex flex-wrap gap-x-6" aria-label="Footer">{{#links}}<a href="#" data-goto="{{goto}}" class="py-2 font-medium hover:underline">{{label}}</a>{{/links}}</nav><p class="text-sm text-muted">{{small}}</p></div>
+  <div class="wrap flex flex-wrap items-center justify-between gap-4 pt-12"><nav class="flex flex-wrap gap-x-6" aria-label="Footer">{{#links}}{{#goto}}<a href="#" data-goto="{{goto}}" class="py-2 font-medium hover:underline">{{label}}</a>{{/goto}}{{^goto}}<span class="py-2 font-medium hover:underline">{{label}}</span>{{/goto}}{{/links}}</nav><p class="text-sm text-muted">{{small}}</p></div>
   <svg viewBox="0 0 1000 210" class="mt-6 block w-full" role="img" aria-label="{{name}}"><text x="500" y="182" text-anchor="middle" textLength="940" lengthAdjust="spacingAndGlyphs" fill="currentColor" style="font-family:var(--f-headline);font-weight:var(--w-headline);font-size:210px;text-transform:var(--case)">{{name}}</text></svg>
 </footer>
 <!--/block-->
@@ -120,12 +120,12 @@ sample:
 use: One-line footer for apps and small sites.
 sample: {left: Ledgerly, links: [{label: Status}, {label: Privacy}, {label: Support}]}
 -->
-<footer class="tone-{{tone}} border-t border-border"><div class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-5 text-sm text-muted"><p class="font-semibold text-on-background">{{left}}</p><nav class="flex flex-wrap gap-x-5" aria-label="Footer">{{#links}}<a href="#" data-goto="{{goto}}" class="py-2.5 hover:text-on-background">{{label}}</a>{{/links}}</nav></div></footer>
+<footer class="tone-{{tone}} border-t border-border"><div class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-5 text-sm text-muted"><p class="font-semibold text-on-background">{{left}}</p><nav class="flex flex-wrap gap-x-5" aria-label="Footer">{{#links}}{{#goto}}<a href="#" data-goto="{{goto}}" class="py-2.5 hover:text-on-background">{{label}}</a>{{/goto}}{{^goto}}<span class="py-2.5">{{label}}</span>{{/goto}}{{/links}}</nav></div></footer>
 <!--/block-->
 
 <!--block breadcrumbs
 use: Where this page sits. Above a detail page's title.
 sample: {steps: [{label: Routes, goto: Routes}, {label: Fjällbacka, goto: Fjällbacka}], here: Around Väderöarna}
 -->
-<nav class="tone-{{tone}}" aria-label="Breadcrumb"><ol class="wrap flex flex-wrap items-center gap-1.5 py-3 text-sm text-muted">{{#steps}}<li class="flex items-center gap-1.5"><a href="#" data-goto="{{goto}}" class="py-2.5 hover:text-on-background hover:underline">{{label}}</a><span class="icon text-base">chevron_right</span></li>{{/steps}}<li class="font-medium text-on-background" aria-current="location">{{here}}</li></ol></nav>
+<nav class="tone-{{tone}}" aria-label="Breadcrumb"><ol class="wrap flex flex-wrap items-center gap-1.5 py-3 text-sm text-muted">{{#steps}}<li class="flex items-center gap-1.5">{{#goto}}<a href="#" data-goto="{{goto}}" class="py-2.5 hover:text-on-background hover:underline">{{label}}</a>{{/goto}}{{^goto}}<span class="py-2.5 hover:underline">{{label}}</span>{{/goto}}<span class="icon text-base">chevron_right</span></li>{{/steps}}<li class="font-medium text-on-background" aria-current="location">{{here}}</li></ol></nav>
 <!--/block-->

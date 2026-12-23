@@ -230,3 +230,37 @@ def test_a_confused_small_model_still_gives_screens(app: App, nonsense: str) -> 
     events = app.runs(project, "Something", model=SMALL)
     assert events[-1]["type"] == "finished"
     assert len(app.get(project)["screens"]) >= 2
+
+
+def test_dead_buttons_are_found_and_stitched_before_finishing(app: App, monkeypatch: Any) -> None:
+    from src.agent.eyes import eyes
+
+    async def press(html: str, device: str) -> list[Json]:
+        return [
+            {"screen": "Home", "label": w, "why": "does nothing"}
+            for w in ("Hello",)
+            if '<button data-goto="Trips">Hello' not in html
+        ]
+
+    monkeypatch.setattr(eyes, "press_everything", press)
+    heard = []
+
+    def script(body: Json) -> Any:
+        if painter(body):
+            return PAINTED.format("Hello").replace("</body>", "<button>Hello</button></body>")
+        turns = sum(m["role"] == "assistant" for m in body["messages"])
+        heard.append(words_of(body))
+        return [
+            [call("set_design", look="tide", product="Kobbe")],
+            [call("draw_screens", screens=screens("Home", "Trips"))],
+            [call("finish", summary="Done")],
+            [call("stitch", stitches=[{"screen": "Home", "press": "Hello", "does": {"goto": "Trips"}}])],
+            [call("finish", summary="Done")],
+        ][turns]
+
+    app.plays(script)
+    events = app.runs(app.project(), "Kayak routes")
+    assert "These do nothing yet" in heard[2]
+    assert "it has to work first" in heard[3] and "Stitched 1 controls" in heard[4]
+    assert [e for e in events if e["type"] == "stitched"][0]["what"] == ["Hello"]
+    assert [e for e in events if e["type"] == "done"][0]["dead"] == []

@@ -96,7 +96,7 @@ sample:
   tone: brand
   title: Quit by not quite quitting
   text: One fewer each day. Stubb keeps count, and keeps quiet about it.
-  button: {label: Get the app}
+  button: {label: Get the app, goto: Get it}
   screen: {title: Today, value: 4 left, text: One fewer than yesterday, ring: 60, rows: [{icon: wb_sunny, label: With coffee, value: "08:10"}, {icon: lunch_dining, label: After lunch, value: "13:25"}, {icon: directions_walk, label: Walk home, value: Skipped}]}
 -->
 <section class="tone-{{tone}} overflow-hidden"><div class="wrap grid items-end gap-12 pt-14 lg:grid-cols-[1.2fr_1fr] lg:pt-20"><div class="self-center lg:pb-24"><h1 class="display">{{title}}</h1><p class="lead mt-6 max-w-lg">{{text}}</p>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8">{{button.label}}</a>{{/button}}</div>
@@ -115,8 +115,8 @@ sample:
   popular: [Porto, Braga, Setúbal, Évora]
 -->
 <section class="tone-{{tone}}"><div class="wrap pt-8"><div class="relative isolate overflow-hidden rounded-2xl"><img data-photo="{{photo}}" alt="{{photo}}" class="absolute inset-0 -z-10 h-full w-full object-cover"><div class="absolute inset-0 -z-10 bg-black/50"></div><div class="px-6 pb-32 pt-20 text-center md:pb-40 md:pt-28"><h1 class="display mx-auto max-w-3xl text-white">{{title}}</h1></div></div>
-  <form class="card relative mx-auto -mt-20 grid max-w-5xl md:-mt-11 gap-2 p-3 md:grid-cols-[repeat(3,1fr)_auto] md:items-center" onsubmit="return false">{{#fields}}<label class="flex items-center gap-3 rounded px-3 py-2 hover:bg-surface-alt/60"><span class="icon text-primary">{{icon}}</span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold">{{label}}</span><input class="w-full border-0 bg-transparent p-0 text-base text-muted focus:ring-0" value="{{value}}"></span></label>{{/fields}}<a href="#" data-goto="{{button.goto}}" class="btn h-full">{{button.label}}</a></form>
-  {{#popular}}{{#first}}<div class="flex flex-wrap items-center justify-center gap-2 py-6 text-sm"><span class="text-muted">Popular:</span>{{/first}}<a href="#" class="chip min-h-10">{{.}}</a>{{#last}}</div>{{/last}}{{/popular}}
+  <form class="card relative mx-auto -mt-20 grid max-w-5xl md:-mt-11 gap-2 p-3 md:grid-cols-[repeat(3,1fr)_auto] md:items-center">{{#fields}}<label class="flex items-center gap-3 rounded px-3 py-2 hover:bg-surface-alt/60"><span class="icon text-primary">{{icon}}</span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold">{{label}}</span><input class="w-full border-0 bg-transparent p-0 text-base text-muted focus:ring-0" name="{{label}}" value="{{value}}"></span></label>{{/fields}}<a href="#" data-goto="{{button.goto}}" class="btn h-full">{{button.label}}</a></form>
+  {{#popular}}{{#first}}<div class="flex flex-wrap items-center justify-center gap-2 py-6 text-sm"><span class="text-muted">Popular:</span>{{/first}}<a href="#" data-fill="{{.}}" class="chip min-h-10">{{.}}</a>{{#last}}</div>{{/last}}{{/popular}}
 </div></section>
 <!--/block-->
 
@@ -150,7 +150,7 @@ sample:
 
 <!--block page-title
 use: Plain opening for an inner page. Title, a line, maybe a button.
-sample: {title: Routes, text: "84 routes, sorted by how the wind looks today.", button: {label: Suggest a route, icon: add}}
+sample: {title: Routes, text: "84 routes, sorted by how the wind looks today.", button: {label: Suggest a route, icon: add, goto: New route}}
 -->
 <section class="tone-{{tone}}"><div class="wrap flex flex-wrap items-end justify-between gap-6 pb-8 pt-12 md:pt-16"><div class="max-w-2xl"><h1 class="title">{{title}}</h1>{{#text}}<p class="lead mt-3">{{text}}</p>{{/text}}</div>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn">{{#button.icon}}<span class="icon">{{button.icon}}</span>{{/button.icon}}{{button.label}}</a>{{/button}}</div></section>
 <!--/block-->

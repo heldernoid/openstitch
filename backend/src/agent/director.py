@@ -10,7 +10,8 @@ from typing import Any
 import structlog
 from pydantic import ValidationError
 
-from . import fonts, page, prompts
+from . import app, fonts, page, prompts
+from . import stitch as stitching
 from .design import Design, tidy
 from .desk import Desk, Screen
 from .edits import NotFound, swap
@@ -44,6 +45,9 @@ def _object(properties: Json, required: list[str] | None = None) -> Json:
 def _words(description: str, **more: Any) -> Json:
     return {"type": "string", "description": description, **more}
 
+
+# After these, everything is pressed again before the work counts as done.
+_CHANGES = {"draw_screens", "edit_screen", "redraw_screen", "set_part", "stitch", "rename_screen", "remove_screen"}
 
 _SCREEN = _words("Name of the screen")
 _DEVICE = _words("Leave out for the project's own", enum=list(page.DEVICES))
@@ -158,6 +162,57 @@ TOOLS = [
         ),
     ),
     Tool(
+        "stitch",
+        "Makes controls work without redrawing: say what a button, link or tab does when it's pressed. "
+        "Works on shared parts too, and every control with the same words gets the same.",
+        _object(
+            {
+                "stitches": {
+                    "type": "array",
+                    "items": _object(
+                        {
+                            "screen": _SCREEN,
+                            "press": _words("The words on the control, or its aria-label"),
+                            "does": {
+                                "type": "object",
+                                "description": 'data-… attributes and their values, like {"goto": "Trips"}, '
+                                '{"open": "new-trip"}, {"add": "bag", "say": "In your bag"} or {"press": ""}',
+                                "additionalProperties": {"type": "string"},
+                            },
+                            "also": _words("HTML to add to the screen for it, such as the <dialog> it opens"),
+                        },
+                        ["screen", "press", "does"],
+                    ),
+                }
+            },
+            ["stitches"],
+        ),
+    ),
+    Tool(
+        "try_it",
+        "Uses the finished app like a person would, in a real browser, and tells you what happened at every step. "
+        "You get a picture of where it ended.",
+        _object(
+            {
+                "start": _words("Screen to start on"),
+                "steps": {
+                    "type": "array",
+                    "description": "Up to twelve, in order. Each does one thing",
+                    "items": _object(
+                        {
+                            "press": _words("Words on what to press"),
+                            "type": _words("What to type"),
+                            "into": _words("The field to type into, by its label"),
+                            "go": _words("Or go straight to a screen"),
+                            "expect": _words("Words that should be on the screen afterwards"),
+                        }
+                    ),
+                },
+            },
+            ["steps"],
+        ),
+    ),
+    Tool(
         "look",
         "Looks at screens as they are now, if you like at another size.",
         _object(
@@ -250,7 +305,9 @@ class Director:
         self.run, self.desk = hands.run, hands.desk
         self.guides, self.guide_list = guides, about
         self.messages: list[Message] = []
-        self.checked_links = False
+        self.checked = False
+        self.changed = False
+        self.dead: list[Json] = []
 
     # ── The loop ──────────────────────────────────────────────────────────────
 
@@ -321,6 +378,8 @@ class Director:
             "read_screen": self._read,
             "edit_screen": self._edit,
             "redraw_screen": self._redraw,
+            "stitch": self._stitch,
+            "try_it": self._try,
             "look": self._look,
             "make_takes": self._takes,
             "rename_screen": self._rename,
@@ -334,6 +393,8 @@ class Director:
             return Result(f"That didn't work: {call.broken}.")
         if call.name not in doers:
             return Result(f"There is no tool called {call.name}. There are: {', '.join(doers)}.")
+        if call.name in _CHANGES:
+            self.changed = True
         try:
             return await doers[call.name](call.arguments)
         except (Mistake, NotFound) as exc:
@@ -435,6 +496,7 @@ class Director:
             return_exceptions=True,
         )
         self.h.planned = []
+        await self.desk.in_order([str(w["name"]) for w in wanted])
         return await self._report([str(w["name"]) for w in wanted], done)
 
     async def _report(self, names: list[str], done: Sequence[Any]) -> Result:
@@ -457,6 +519,7 @@ class Director:
         if not good:
             raise ModelError(str(next(r for r in done if isinstance(r, ModelError))))
         lines += self._loose_ends()
+        lines += await self._pressed()
         return Result("\n".join(lines), pictures, "|".join(good))
 
     def _about(self, screen: Screen, look: Look | None, at: int) -> str:
@@ -475,6 +538,63 @@ class Director:
         return [
             f"“{to}” is linked from {', '.join(places)} but there's no such screen." for to, places in dead.items()
         ][:8]
+
+    async def _pressed(self) -> list[str]:
+        """Presses everything on every screen, stitches what's obvious, and tells what still does nothing."""
+        await self.run.busy("Trying every button")
+        dead = await app.check(self.desk)
+        if dead is None:
+            return []
+        links = {d["label"] for d in dead if "isn't a screen" in d["why"]}
+        self.dead = await stitching.mend(self.desk, self.h.change, dead)
+        lines = [d for d in self.dead if d["label"] not in links or not self._loose_ends()]
+        out = []
+        if lines:
+            out.append("Pressed everything. These do nothing yet (stitch them, or make them plain text):")
+            out.append(app.summary(lines))
+        alone = stitching.adrift(self.desk)
+        if alone:
+            out.append(f"Nothing leads to {', '.join(alone)}.")
+        return out
+
+    async def _stitch(self, a: Json) -> Result:
+        wanted, wrong = a["stitches"], list[str]()
+        done: dict[str, list[str]] = {}
+        await self.run.busy("Stitching the screens together")
+        for s in wanted if isinstance(wanted, list) else [wanted]:
+            words = str(s.get("press") or "")
+            try:
+                name = str(s["screen"])
+                if name in self.desk.parts:
+                    code = stitching.stitch(self.desk.parts[name], words, s["does"])
+                    changed = await self.desk.set_part(self.h.change, name, code)
+                else:
+                    also, trouble = the_kit().expand(str(s.get("also") or ""))
+                    wrong += trouble
+                    changed = await stitching.put_stitch(
+                        self.desk, self.h.change, self._need(name), words, s["does"], also
+                    )
+                for screen in changed:
+                    done.setdefault(screen.id, []).append(words)
+            except (Mistake, NotFound) as exc:
+                wrong.append(f"“{words}” on {s.get('screen')}: {exc}")
+        for ident, words_ in done.items():
+            await self.run.tell("stitched", id=ident, screen=self.desk.screens[ident].name, what=words_[:8])
+        if not done:
+            raise Mistake("Nothing was stitched. " + " ".join(wrong))
+        said = [f"Stitched {sum(len(w) for w in done.values())} controls on {len(done)} screens."]
+        said += [f"Not stitched, {w}" for w in wrong]
+        return Result("\n".join([*said, *self._loose_ends(), *await self._pressed()]))
+
+    async def _try(self, a: Json) -> Result:
+        steps = [s for s in a["steps"] if isinstance(s, dict)]
+        await self.run.busy("Using it like a person would")
+        got = await app.use(self.desk, steps, str(a.get("start") or ""))
+        if got is None:
+            return Result("There's no browser here to try it in.")
+        await self.run.tell("tried", steps=got["told"])
+        said = "\n".join([*got["told"], *(f"A script failed. {e}" for e in got["errors"]), f"It ended on {got['at']}."])
+        return Result(said, [got["picture"]] if self.h.model.sees else [], "try")
 
     def _need(self, name: Any) -> Screen:
         screen = self.desk.find(str(name))
@@ -621,13 +741,14 @@ class Director:
         return Result("Offered. They can keep it as a rule if they like.")
 
     async def _finish(self, a: Json) -> Result:
-        loose = self._loose_ends()
-        if loose and not self.checked_links:
-            self.checked_links = True
-            return Result(
-                "Before you finish: " + " ".join(loose) + " Point those links somewhere that exists, or draw the "
-                "screen if it matters. Then finish."
-            )
+        if self.changed:
+            loose = [*self._loose_ends(), *await self._pressed()]
+            if loose and not self.checked:
+                self.checked = True
+                return Result(
+                    "Not yet, it has to work first:\n" + "\n".join(loose) + "\nUse stitch for these. Give each what it "
+                    "would really do, or draw the screen if it matters. Then finish."
+                )
         steered = self.run.heard()
         if steered:
             return Result("Not yet. The person just said: " + " ".join(steered))
@@ -637,7 +758,8 @@ class Director:
 
     async def _done(self, summary: str, guesses: list[Json], ideas: list[str]) -> None:
         await self.run.summarise(summary)
-        await self.run.tell("done", text=summary, guesses=guesses, next=ideas)
+        dead = [{"screen": d["screen"], "label": d["label"]} for d in self.dead][:12]
+        await self.run.tell("done", text=summary, guesses=guesses, next=ideas, dead=dead)
 
     # ── What it knows ─────────────────────────────────────────────────────────
 

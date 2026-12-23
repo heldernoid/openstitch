@@ -59,6 +59,8 @@ def body_of(raw: str) -> str:
         inner = _HEAD.sub("", text)
         inner = re.sub(r"<!doctype[^>]*>|</?html\b[^>]*>|</body\s*>", "", inner, flags=re.IGNORECASE).strip()
     inner = _CONFIG.sub("", _CDN.sub("", inner))
+    # A screen's own script runs in the app, which hands it the screen. A still picture doesn't need it.
+    inner = re.sub(r"<script\b(?![^>]*\btype=)([^>]*)>", r'<script type="screen"\1>', inner)
     if own_styles:
         inner = f"{own_styles}\n{inner}"
     return f"<body{attrs}>\n{inner.strip()}\n</body>"
@@ -220,6 +222,7 @@ h1, h2, h3, .display, .title, .heading { font-family: var(--f-headline), ui-sans
 .icon.fill, [aria-current=page] .icon { font-variation-settings: 'FILL' 1; }
 img[data-photo] { background: rgb(var(--c-surface-alt)); object-fit: cover; }
 .no-bar { scrollbar-width: none; }
+[hidden] { display: none !important; }
 [class*=state-] { background-color: rgb(var(--c-muted)); }
 .state-good { background-color: rgb(var(--c-success)); }
 .state-wait { background-color: rgb(var(--c-warning)); }
@@ -295,6 +298,11 @@ def fill_parts(body: str, parts: dict[str, str], screen_name: str) -> str:
     return _PART.sub(fill, body)
 
 
+def unfill(code: str) -> str:
+    """The shared parts as only their places again."""
+    return _PART.sub(lambda m: f"<!--part:{m.group(1)}-->", code)
+
+
 def parts_used(code: str) -> list[str]:
     return list(dict.fromkeys(m.group(1) for m in _PART.finditer(code)))
 
@@ -321,9 +329,9 @@ def body_text(code: str) -> str:
 
 
 def gotos(code: str) -> list[str]:
-    """Names of the screens this one leads to."""
+    """Names of the screens this one leads to. "start" and "back" are places too, but not screens."""
     names = (htmllib.unescape(m.group(1)[1:-1]).strip() for m in _GOTO_TAG.finditer(code))
-    return list(dict.fromkeys(n for n in names if n))
+    return list(dict.fromkeys(n for n in names if n and n.lower() not in ("start", "back")))
 
 
 def rename_goto(code: str, old: str, new: str) -> str:

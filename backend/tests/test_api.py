@@ -37,9 +37,18 @@ def test_a_nonsense_design_is_refused_with_words(app: App) -> None:
     assert answer.status_code == 422
 
 
-def test_export_is_a_site_that_works(app: App) -> None:
+def test_export_is_one_file_that_works(app: App) -> None:
     project, _ = made(app)
     answer = app.client.get(f"/api/projects/{project}/export")
+    assert answer.headers["content-disposition"].endswith('.html"')
+    assert answer.text.count("<template data-screen=") == 2 and "window.openstitch" in answer.text
+    assert "fonts" in answer.headers["x-missing"]
+    assert "<template" in app.client.get(f"/api/projects/{project}/app").text
+
+
+def test_the_files_link_to_each_other(app: App) -> None:
+    project, _ = made(app)
+    answer = app.client.get(f"/api/projects/{project}/export/files")
     pack = zipfile.ZipFile(io.BytesIO(answer.content))
     names = pack.namelist()
     assert any(n.endswith(".html") for n in names) and any("DESIGN" in n for n in names)

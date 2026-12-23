@@ -107,3 +107,11 @@ async def test_a_failed_change_is_not_half_kept(desk: Desk) -> None:
         await desk.undo()
     home = desk.find("Home")
     assert home and "half" not in home.code
+
+
+async def test_screens_stay_in_the_order_they_were_planned(desk: Desk) -> None:
+    async with desk.change("agent", "Drew") as change:
+        for name in ("Evenings", "Find"):
+            await desk.put(change, name, "<body><h1>x</h1></body>")
+    await desk.in_order(["Find", "Evenings", "Never drawn"])
+    assert [s.name for s in desk.chosen] == ["Find", "Evenings"] and desk.first and desk.first.name == "Find"
