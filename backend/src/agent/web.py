@@ -27,6 +27,16 @@ _BROWSER = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
 _AGENT = "OpenStitch/1 (open-source design tool)"
 
 
+def allowed(url: str) -> bool:
+    return url.startswith("https://") and urlparse(url).hostname in HOSTS
+
+
+async def _stay(request: httpx.Request) -> None:
+    # Runs for redirects too, so an address on the list can't lead to one that isn't.
+    if not allowed(str(request.url)):
+        raise httpx.UnsupportedProtocol("That address isn't on the list", request=request)
+
+
 class Web:
     def __init__(self) -> None:
         self._going: dict[str, asyncio.Task[tuple[str, bytes] | None]] = {}
@@ -37,7 +47,7 @@ class Web:
 
     async def get(self, url: str) -> tuple[str, bytes] | None:
         """What's at an address and what kind of thing it is, or None when it can't be had."""
-        if not url.startswith("https://") or urlparse(url).hostname not in HOSTS:
+        if not allowed(url):
             return None
         kept = self._place(url)
         if kept.exists():
@@ -54,7 +64,10 @@ class Web:
     async def _fetch(self, url: str, kept: Path) -> tuple[str, bytes] | None:
         photo = "wikimedia" in url or "unsplash" in url
         async with httpx.AsyncClient(
-            timeout=20, follow_redirects=True, headers={"User-Agent": _AGENT if photo else _BROWSER}
+            timeout=20,
+            follow_redirects=True,
+            headers={"User-Agent": _AGENT if photo else _BROWSER},
+            event_hooks={"request": [_stay]},
         ) as client:
             for wait in (0, 1, 3):
                 await asyncio.sleep(wait)
@@ -64,6 +77,8 @@ class Web:
                             answer = await client.get(url)
                     else:
                         answer = await client.get(url)
+                except httpx.UnsupportedProtocol:
+                    break
                 except httpx.HTTPError:
                     continue
                 if answer.status_code == 200:
