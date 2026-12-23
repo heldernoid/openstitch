@@ -10,6 +10,9 @@ services:
     volumes:
       - ./data:/app/data
       - ./design-systems:/app/design-systems:ro
+      - ./assets:/app/assets:ro
+    # Chromium needs more shared memory than Docker gives by default.
+    shm_size: 512mb
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
