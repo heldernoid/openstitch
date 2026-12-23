@@ -15,6 +15,12 @@ OpenStitch is now a design agent. You say what an app should do, and you get som
 - **A spending limit.** The agent asks before going over it
 - **Your rules and guides**, which it keeps to in every project
 
+### Safer
+
+- Every change is checked for known vulnerabilities and malware, and so is everything we install, every day, Docker images included
+- Pillow, starlette, anyio, certifi and idna are on versions without known critical or high vulnerabilities
+- Pictures are only opened when they are PNG, JPEG, WebP or GIF
+
 ### Changed
 
 - Projects from 0.0.1 open and keep their look. Their screens can be used, exported and redrawn. Links between screens that were drawn by hand on the old canvas aren't carried over

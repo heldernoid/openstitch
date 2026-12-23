@@ -1,4 +1,4 @@
-.PHONY: up down logs pull-models dev-backend dev-frontend typecheck lint test check
+.PHONY: up down logs pull-models dev-backend dev-frontend typecheck lint test scan check
 
 up:
 	docker compose up --build -d
@@ -23,11 +23,15 @@ typecheck:
 	cd backend && uv run mypy src
 
 lint:
-	cd backend && uv run ruff check src tests && uv run ruff format --check src tests
+	cd backend && uv run ruff check src tests ../scripts && uv run ruff format --check src tests ../scripts
 	cd frontend && pnpm lint
 
 test:
 	cd frontend && pnpm test
 	cd backend && uv run pytest
+
+# Known vulnerabilities in what we install. Needs the internet, so it isn't part of check. CI runs both.
+scan:
+	python3 scripts/scan.py
 
 check: typecheck lint test

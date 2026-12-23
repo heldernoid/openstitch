@@ -5,7 +5,7 @@ Thank you for helping. The most useful things to add are often not code: a block
 ## Set up
 
 ```bash
-git clone https://github.com/iohelder/openstitch
+git clone https://github.com/heldernoid/openstitch
 cd openstitch
 cd backend && uv sync --all-extras && uv run playwright install chromium && cd ..
 cd frontend && pnpm install && cd ..
@@ -75,7 +75,7 @@ A YAML file in [`backend/src/skills`](./backend/src/skills). `description` says 
 Read [`.claude/CLAUDE.md`](./.claude/CLAUDE.md) first. It's written for AI tools and for people.
 
 1. One scope per pull request
-2. `make check` passes: types, lint and tests on both sides
+2. `make check` passes: types, lint and tests on both sides. If you changed a dependency, `make scan` too
 3. New behaviour has a test
 4. Colours in the app come from CSS variables
 5. No generated noise: comments that repeat the code, empty docstrings, unused options

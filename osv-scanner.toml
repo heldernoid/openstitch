@@ -1,0 +1,7 @@
+# Vulnerabilities we've looked at and accept for a while. scripts/scan.py reads this.
+# Each needs a reason, who approved it, and an ignoreUntil of 90 days at most. After that date it fails again.
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-01-31
+# reason = "No fix yet. We never call the function it's in. Approved by <name>"

@@ -1,0 +1,46 @@
+# Every day: new vulnerabilities are found in code that hasn't changed. Also looks inside the Docker images.
+name: Scan
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "**/Dockerfile"
+      - "**/uv.lock"
+      - "**/pnpm-lock.yaml"
+      - scripts/scan.py
+      - osv-scanner.toml
+      - .github/workflows/scan.yml
+
+permissions:
+  contents: read
+
+jobs:
+  lockfiles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/scan.py
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [backend, frontend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t "openstitch-$SIDE" "$SIDE"
+        env:
+          SIDE: ${{ matrix.side }}
+      - run: python3 scripts/scan.py image "openstitch-$SIDE"
+        env:
+          SIDE: ${{ matrix.side }}

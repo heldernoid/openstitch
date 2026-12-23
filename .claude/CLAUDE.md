@@ -112,10 +112,15 @@ frontend/src/
 
 ```bash
 make check       # types, lint, tests, for both sides
+make scan        # known vulnerabilities and malware in both lockfiles, with OSV-Scanner
 make up          # the real thing, in Docker. The frontend has no hot reload there
 ```
 
 Tests that talk to a model use fakes (`backend/tests/conftest.py`). `tests/test_app.py` uses a real browser and needs `uv run playwright install chromium` once. `tests/test_kit.py` checks every block in every look, and the contrast of every look, so run it after touching `assets/kit`.
+
+CI (`.github/workflows`) runs both on every push and pull request, and scans the lockfiles and Docker images every day. Malware and anything critical or high fails, in an image only when it has a fix. If there's no way around one, it goes in `osv-scanner.toml` with a reason, who approved it and an end date. Never lower a limit to get a build through.
+
+Pictures from outside are opened with `agent/pictures.py`, which knows four formats. Never `Image.open` on them directly.
 
 Then look at it: open the app, in a light and a dark theme, and use what you changed.
 

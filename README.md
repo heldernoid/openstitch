@@ -45,7 +45,7 @@ It works with strong cloud models, and with small ones on your own computer.
 You need [Docker](https://docs.docker.com/get-docker/), and [Ollama](https://ollama.com) or a key for a cloud model.
 
 ```bash
-git clone https://github.com/iohelder/openstitch
+git clone https://github.com/heldernoid/openstitch
 cd openstitch
 cp .env.example .env     # keys are optional, you can add them in Settings
 make up
@@ -108,6 +108,7 @@ cd backend && uv sync --all-extras && uv run playwright install chromium
 make dev-backend      # port 7001
 make dev-frontend     # port 3000
 make check            # types, lint and tests of both
+make scan             # known vulnerabilities in what is installed
 ```
 
 ```
