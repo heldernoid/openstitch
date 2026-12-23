@@ -32,10 +32,11 @@ _DULL = set(
     "a an the of in on at with and for from by to photo picture image shot view beautiful modern close up "
     "fresh new small big little warm cosy cozy natural traditional local happy smiling young nice".split()
 )
-# A yellow flower isn't a yellow fabric: these never make a match by themselves.
+# A yellow flower isn't a yellow fabric, and a stone cheese isn't a stone fort: these never make a match by themselves.
 _LOOKS = set(
     "red orange yellow green blue purple pink brown black white grey gray gold dark light bright colourful "
-    "colorful patterned textured striped handmade vintage old".split()
+    "colorful patterned textured striped handmade vintage old rustic glazed stone wooden wall window door room rim "
+    "table hand hands open shutter shutters stand standing".split()
 )
 _SAME = {
     "woman": "portrait-woman",
@@ -139,6 +140,7 @@ class Photos:
         self._last = self._quiet_until = 0.0
 
     def on_shelf(self, words: str, used: set[str], enough: float = 0.55) -> Photo | None:
+        """The photo that fits best. Below the usual mark, only one that is of a thing that was asked for."""
         wanted = _stems(words)
         if not wanted:
             return None
@@ -146,6 +148,8 @@ class Photos:
         best, score = None, 0.0
         for photo, stems, subject in zip(self.shelf, self._stems, self._subjects, strict=True):
             both = len(wanted & stems)
+            if enough < 0.55 and not things & subject:
+                continue
             if not things & stems:
                 continue
             # What it's a photo of comes first. What else is in it counts, but less.
@@ -162,7 +166,7 @@ class Photos:
                 if photo.url not in used:
                     found = photo
                     break
-        # Something close is better than a hole in the page.
+        # Another photo of the same thing is better than none. A photo of something else isn't.
         return found or self.on_shelf(words, set(), 0.2)
 
     async def _search(self, words: str) -> list[Photo]:

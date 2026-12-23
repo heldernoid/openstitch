@@ -10,7 +10,7 @@ sample:
 -->
 <section class="tone-{{tone}} overflow-hidden">
   <div class="wrap grid items-center gap-10 py-12 lg:min-h-[640px] lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-    <div><h1 class="display">{{title}}</h1><p class="lead mt-6 max-w-lg">{{text}}</p>
+    <div class="half"><h1 class="display">{{title}}</h1><p class="lead mt-6 max-w-lg">{{text}}</p>
       <div class="mt-8 flex flex-wrap gap-3">{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn">{{button.label}}</a>{{/button}}{{#second}}<a href="#" data-goto="{{second.goto}}" class="btn btn-line">{{second.label}}</a>{{/second}}</div></div>
     <div class="relative"><img data-photo="{{photo}}" alt="{{photo}}" class="aspect-[4/5] max-h-[560px] w-full rounded-2xl object-cover">
       {{#note}}<div class="card absolute bottom-5 left-5 right-5 flex items-center gap-3 p-4 sm:right-auto lg:-left-10"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary"><span class="icon">{{note.icon}}</span></span><div><p class="font-semibold">{{note.title}}</p><p class="text-sm text-muted">{{note.text}}</p></div></div>{{/note}}</div>
@@ -128,7 +128,7 @@ sample:
   button: {label: Find a table, goto: Tables}
   photos: [shared dinner table food, cook kitchen, fresh bread, market vegetables]
 -->
-<section class="tone-{{tone}} overflow-hidden"><div class="wrap grid items-center gap-10 py-12 lg:grid-cols-2 lg:gap-16 lg:py-16"><div><h1 class="display">{{title}}</h1><p class="lead mt-6 max-w-lg">{{text}}</p>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8">{{button.label}}</a>{{/button}}</div>
+<section class="tone-{{tone}} overflow-hidden"><div class="wrap grid items-center gap-10 py-12 lg:grid-cols-2 lg:gap-16 lg:py-16"><div class="half"><h1 class="display">{{title}}</h1><p class="lead mt-6 max-w-lg">{{text}}</p>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8">{{button.label}}</a>{{/button}}</div>
   <div class="grid h-[420px] grid-cols-2 grid-rows-6 gap-3 md:h-[560px] md:gap-4 [&>:nth-child(1)]:row-span-4 [&>:nth-child(2)]:row-span-2 [&>:nth-child(3)]:row-span-4 [&>:nth-child(4)]:row-span-2">{{#photos}}<img data-photo="{{.}}" alt="{{.}}" class="h-full w-full rounded-xl object-cover">{{/photos}}</div>
 </div></section>
 <!--/block-->

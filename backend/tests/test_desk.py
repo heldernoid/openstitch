@@ -98,7 +98,7 @@ async def test_a_failed_change_is_not_half_kept(desk: Desk) -> None:
     before = await desk.history()
     try:
         async with desk.change("agent", "Breaks") as change:
-            await desk.put(change, "Home", "<body>half</body>")
+            await desk.put(change, "Home", "<body>Broken off</body>")
             raise RuntimeError
     except RuntimeError:
         pass
@@ -106,7 +106,7 @@ async def test_a_failed_change_is_not_half_kept(desk: Desk) -> None:
     if after != before:  # what was drawn stays, and can be undone
         await desk.undo()
     home = desk.find("Home")
-    assert home and "half" not in home.code
+    assert home and "Broken off" not in home.code
 
 
 async def test_screens_stay_in_the_order_they_were_planned(desk: Desk) -> None:

@@ -24,3 +24,8 @@ def test_the_subject_decides(words: str, shows: str) -> None:
 
 def test_a_colour_alone_is_no_match() -> None:
     assert Photos(kit_home() / "photos.yaml").on_shelf("yellow zeppelin", set(), 0.2) is None
+
+
+@pytest.mark.parametrize("words", ["old stone fortress", "twin beds pink room", "soldering iron in stand"])
+def test_something_else_is_worse_than_nothing(words: str) -> None:
+    assert Photos(kit_home() / "photos.yaml").on_shelf(words, set(), 0.2) is None
