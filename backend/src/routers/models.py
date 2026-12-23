@@ -99,20 +99,31 @@ async def pull_model_ws(websocket: WebSocket) -> None:
                     await websocket.close()
                     return
 
+                # Ollama answers 200 before it knows whether the model exists. Only its last line says how it went.
+                wrong: str | None = "The download stopped early. Try again, it goes on where it stopped."
                 async for line in resp.aiter_lines():
-                    if not line.strip():
-                        continue
                     try:
                         frame = json.loads(line)
-                        await websocket.send_json({"type": "progress", **frame})
-                        if frame.get("status") == "success":
-                            break
-                    except Exception:
+                    except ValueError:
                         continue
+                    if "error" in frame:
+                        missing = "does not exist" in str(frame["error"])
+                        wrong = f"Ollama has no model called {model_name}." if missing else str(frame["error"])
+                        break
+                    await websocket.send_json({"type": "progress", **frame})
+                    if frame.get("status") == "success":
+                        wrong = None
+                        break
+        if wrong:
+            await websocket.send_json({"type": "error", "message": wrong})
+            await websocket.close()
+            return
 
     except Exception as exc:
         logger.error("models.pull_error", model=model_name, error=str(exc))
-        await websocket.send_json({"type": "error", "message": f"Pull failed: {exc}"})
+        away = isinstance(exc, httpx.ConnectError)
+        told = "Ollama isn't running on this computer." if away else f"The download failed: {exc}"
+        await websocket.send_json({"type": "error", "message": told})
         await websocket.close()
         return
 
