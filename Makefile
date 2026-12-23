@@ -1,4 +1,4 @@
-.PHONY: up down logs pull-models dev-backend dev-frontend typecheck lint
+.PHONY: up down logs pull-models dev-backend dev-frontend typecheck lint test check
 
 up:
 	docker compose up --build -d
@@ -10,9 +10,7 @@ logs:
 	docker compose logs -f
 
 pull-models:
-	ollama pull qwen3-coder:30b
-	ollama pull qwen2.5-coder:7b
-	ollama pull qwen2.5vl:7b
+	ollama pull qwen3.5:4b
 
 dev-backend:
 	cd backend && uv run uvicorn src.main:app --reload --host 0.0.0.0 --port 7001
@@ -25,5 +23,11 @@ typecheck:
 	cd backend && uv run mypy src
 
 lint:
-	cd backend && uv run ruff check src
-	cd frontend && pnpm eslint src --ext ts,tsx
+	cd backend && uv run ruff check src tests && uv run ruff format --check src tests
+	cd frontend && pnpm lint
+
+test:
+	cd frontend && pnpm test
+	cd backend && uv run pytest
+
+check: typecheck lint test

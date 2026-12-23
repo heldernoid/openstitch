@@ -1,37 +1,31 @@
-# Test Prompts
+# Things to try
 
-## Single Screen → use **Generate**
+Say what people do with it, not how it should look. The agent asks about the look.
 
-### 2. Auth Flow
-> Sign in page with email and password inputs, a "Remember me" checkbox, forgot password link, social login buttons for Google and GitHub, and a link to sign up
+## Phone
 
-### 5. Settings Page
-> User settings page with a profile section (avatar upload, name, email), notification toggles using switches, a danger zone with delete account button, and a save changes button
+> A savings group for twelve friends. Everyone puts in the same amount each month, and one person gets it all. People see whose turn it is, pay their part and see who hasn't yet.
 
-### 6. Pricing Page
-> Pricing page with three tiers (Starter, Pro, Enterprise), monthly/annual toggle that changes prices, feature checklist per tier, and a highlighted recommended plan
+> A bakery in a small town. People see today's bread, order for tomorrow morning and get a time to pick it up.
 
-### 9. Onboarding Wizard
-> Multi-step onboarding flow with a progress bar, step 1 asking for company name and size, step 2 for role selection with radio cards, step 3 confirmation summary, Back/Next navigation
+> Learn a language ten minutes a day, with words people really use at the market.
 
-### 10. Command Palette
-> App shell with a top nav, and a CMD+K command palette modal with search input, grouped results (Pages, Actions, Recent), keyboard shortcut hints, and arrow key navigation styling
+## Desktop
 
----
+> An online shop for a family that prints cloth. People see the cloths, choose how many metres, put them in a bag and order. The stories behind the prints matter.
 
-## Multi-Screen → use **Generate App**
+> A bicycle workshop. Whoever is at the desk sees today's repairs, moves them along and writes to the customer when a bike is ready.
 
-### 1. SaaS Dashboard
-> Admin dashboard with sidebar nav, KPI cards showing revenue/users/churn, a data table of recent orders with status badges, and a bar chart placeholder
+> A walk through the old town with stories. People choose a date, book places and find out where to meet.
 
-### 3. E-commerce Product Page
-> Product detail page with image gallery on the left, product name, star rating, price, size selector, quantity input, add to cart button, and a tabbed section for Description / Reviews / Shipping
+> A clinic where patients book by themselves, in as few steps as possible.
 
-### 4. Kanban Board
-> Kanban board with three columns (To Do, In Progress, Done), draggable-looking task cards with title, assignee avatar, and priority badge, plus an Add Task button per column
+## Then ask for changes
 
-### 7. Chat Interface
-> Chat UI with a sidebar listing conversations, a main message thread with sent/received bubbles, timestamps, avatar initials, and a message input with send button
+> Make the headline shorter and say the price earlier.
 
-### 8. Analytics Overview
-> Analytics page with date range picker, four stat cards with trend arrows, a line chart placeholder, and a table of top pages with visit counts and bounce rates
+> Show me two other versions of the first screen.
+
+> What does somebody see when their bag is empty?
+
+> Put everything in Portuguese.

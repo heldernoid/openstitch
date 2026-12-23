@@ -15,7 +15,7 @@ Fixes issue: <!-- #0000 or none -->
 ### Checklist
 
 - [ ] TypeScript passes - `cd frontend && npx tsc --noEmit`
-- [ ] Frontend lint passes - `cd frontend && pnpm eslint src --ext ts,tsx`
+- [ ] Frontend lint passes - `cd frontend && pnpm lint`
 - [ ] Backend checks pass - `uv run mypy src`, `uv run ruff check src`, `uv run pytest` (if backend changed)
 - [ ] No hardcoded colors - CSS variables used throughout
 - [ ] AI-generated noise removed - no boilerplate or verbose comments

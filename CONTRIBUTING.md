@@ -1,55 +1,73 @@
 # Contributing to OpenStitch
 
-Thanks for your interest in contributing. Here's what you need to know.
+Thank you for helping. The most useful things to add are often not code: a block, a look, a recipe or a guide makes every model draw better, small ones most of all.
 
-## Requirements for Code Contributions
-
-1. PRs must be focused on a **single scope** - don't mix features, refactors, and bug fixes
-2. **TypeScript must pass** - `cd frontend && npx tsc --noEmit`
-3. **Lint must pass** - frontend ESLint and backend ruff
-4. New features should include tests where applicable (backend tests in `backend/tests/`)
-5. **No hardcoded colors** - use CSS variables (`var(--bg-surface)`, `var(--text)`, etc.)
-6. **AI-generated noise must be removed** before opening a PR - no boilerplate comments, no verbose explanations of obvious code
-7. All CI checks must pass
-8. PRs must include the **AI Tool Disclosure** section in the PR description (even if you didn't use AI)
-
-## Development Setup
+## Set up
 
 ```bash
-git clone https://github.com/your-org/openstitch
+git clone https://github.com/iohelder/openstitch
 cd openstitch
-cp .env.example .env
-make up
-open http://localhost:3000
+cd backend && uv sync --all-extras && uv run playwright install chromium && cd ..
+cd frontend && pnpm install && cd ..
+make dev-backend     # one terminal
+make dev-frontend    # another, then open http://localhost:3000
 ```
 
-## Making Changes
+## Add to the library
 
-```bash
-# Type check
-cd frontend && npx tsc --noEmit
+Everything is in [`assets/kit`](./assets/kit). Restart the backend to see a change, and open **Library** in the app to look at it in every look. `cd backend && uv run pytest tests/test_kit.py` tells you what's wrong.
 
-# Lint
-cd frontend && pnpm eslint src --ext ts,tsx
-cd backend && uv run ruff check src
+### A block
 
-# Backend type check + tests
-cd backend && uv run mypy src
-cd backend && uv run pytest
+In one of the files in `blocks/`. It's HTML with holes, and a sample that shows what goes into them:
 
-# Rebuild frontend after changes (required - no hot reload in Docker)
-docker compose build frontend && docker compose up -d frontend
+```html
+<!--block closing-band
+use: The last ask on a page. One line, one button, full colour.
+sample: {tone: brand, title: The wind drops at ten, button: {label: Plan tomorrow, goto: Plan}}
+-->
+<section class="tone-{{tone}}">… {{title}} … <a href="#" data-goto="{{button.goto}}" class="btn">{{button.label}}</a> …</section>
+<!--/block-->
 ```
 
-## AI-Assisted Contributions
+- `use` is what the agent chooses by. Say what it's for, not how it looks
+- Colours only by role: `bg-surface`, `text-muted`, `tone-brand`. Never a hex value
+- The sample is about something real and particular. No lorem ipsum, no "Your title here"
+- Everything that looks pressable does something. The `data-` attributes are explained under "It has to work" in [`prompts.py`](./backend/src/agent/prompts.py)
+- It works at 390 px and at 1280 px
 
-AI tools are welcome. See [`.claude/CLAUDE.md`](./.claude/CLAUDE.md) for full guidelines. The short version:
+### A look
 
-- Use CSS variables, not hardcoded colors
-- Don't bypass TypeScript
-- Clean up AI-generated boilerplate before submitting
-- Test the Docker build before opening a PR
+In `looks.yaml`. It needs an idea in one sentence ("A harbour notice board: cold white, deep water, one buoy-orange mark"), and colours that can be read. The tests measure contrast.
 
-## Reporting Issues
+### A recipe
 
-Open a GitHub issue with a clear description, steps to reproduce, and your environment (OS, Docker version, Ollama version, model used).
+In `recipes.yaml`: which screens a kind of product needs, and which blocks go on them. Small models build from these.
+
+### A photo
+
+In `photos.yaml`. Only CC0 or public domain, with its author, licence and page. The first words say what it's a photo of. No photos where a person could mind being in an advert.
+
+### A guide
+
+A YAML file in [`backend/src/skills`](./backend/src/skills). `description` says when the agent should read it, `instructions` what it should know. Write about judgement ("People scan down one column and then across one row. Help both"), not about HTML.
+
+### A brand reference
+
+`design-systems/user/<name>/DESIGN.md` for yourself. For everybody, contribute to [awesome-design-md](https://github.com/VoltAgent/awesome-design-md).
+
+## Change the code
+
+Read [`.claude/CLAUDE.md`](./.claude/CLAUDE.md) first. It's written for AI tools and for people.
+
+1. One scope per pull request
+2. `make check` passes: types, lint and tests on both sides
+3. New behaviour has a test
+4. Colours in the app come from CSS variables
+5. No generated noise: comments that repeat the code, empty docstrings, unused options
+6. You looked at it in the browser, in light and dark. Add a picture to the pull request when something looks different
+7. Fill in the AI disclosure in the pull request, also when you used none
+
+## Report a problem
+
+Open an issue with what you did, what happened and what you expected, and say which model you used. A screenshot of the canvas helps a lot. Don't paste your keys.

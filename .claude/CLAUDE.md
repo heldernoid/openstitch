@@ -1,496 +1,123 @@
-# Contributing with AI Assistants - OpenStitch
+# OpenStitch, for people and AI tools who change it
 
-This is the **primary reference for all AI tools** working on OpenStitch. Other tool-specific files (`.cursor/rules`, `.github/copilot-instructions.md`, etc.) refer here for full guidelines.
+The primary reference for working on this code. `AGENTS.md`, `.cursor/rules`, `.github/copilot-instructions.md` and the others point here.
 
----
+## What it is
 
-## Project Overview
+A design agent that runs on somebody's own computer. They say what an app should do. The agent chooses a direction with them, draws the screens as HTML, stitches them together, tries them out and repairs them. The result is a prototype that works, exported as one HTML file. It isn't a code generator for production apps.
 
-OpenStitch is an open-source, locally-runnable AI UI design tool — think Google Stitch but self-hosted. Users describe a web app, optionally pick a design system, and get a full set of screens as self-contained HTML files on an infinite canvas. Screens connect into a clickable prototype. The output is designed screens — a prototype, not a codebase.
-
-**This is NOT a code generator for shipping apps. NOT a Lovable clone.**
-
-| Layer | Stack |
+| Part | With |
 |---|---|
-| Frontend | React 18 + Vite + TypeScript + Tailwind |
-| Canvas | @xyflow/react (React Flow) |
-| Code editor | CodeMirror 6 (not Monaco) |
-| State | Zustand |
-| Backend | FastAPI (Python 3.11+) |
-| Database | SQLite via aiosqlite |
-| AI | Ollama (local) · OpenRouter (tested) · OpenAI · Anthropic · Gemini (wired, untested) |
+| Frontend | React 18, TypeScript, Vite, Zustand, @xyflow/react, CodeMirror 6, plain CSS |
+| Backend | FastAPI, Python 3.11+, SQLite (aiosqlite), Playwright |
+| Models | Ollama and OpenRouter (tested), OpenAI, Anthropic, Gemini |
 
-**Tested and recommended providers:** Ollama (local, primary) and OpenRouter (cloud). Others work but have had less testing.
+## Ideas that hold it together
 
----
+Keep these when you change something.
 
-## How the Product Works
+1. **The agent and the person use the same operations.** Everything goes through the desk (`agent/desk.py`), is signed `agent` or `you`, and can be undone.
+2. **It looks at its own work.** Nothing counts as done until a real browser has opened it, measured it and pressed its buttons.
+3. **It's honest.** It says what it guessed, what wasn't drawn and what still doesn't work.
+4. **The design is data.** Colours, type and shape live in one place and reach the screens as CSS variables, so changing them needs no model.
+5. **Small models are led, strong ones are free.** What a small model can't do (plan, draw, judge pictures), code and the kit do for it.
+6. **Plain words** in the interface and in what the agent says. No jargon, no praise, no exclamation marks.
 
-### Two entry points
-
-**LandingView** (`generation/LandingView.tsx`) — shown when no project is active or no screens exist yet. Contains:
-- Prompt textarea
-- **Pencil/sketch button** — opens the `SketchPad` drawing canvas (pen, eraser, shapes, colors, text). When done, the sketch is attached as an image and the "Replicate" button appears.
-- **Clip button** — opens file picker to attach a screenshot. Same result: image attached, "Replicate" button appears.
-- Design system picker (dropdown, opens upward) — "Auto" (AI-generated) or one of 50+ brand design systems from awesome-design-md
-- Model selector (custom dropdown, opens upward)
-- Example prompt pills (horizontal scrollable row)
-- **Generate** button — creates a full multi-screen app (DESIGN.md + plan + all screens)
-- **Replicate** button — only appears when an image/sketch is attached. Creates a single screen that replicates the attached image.
-
-**PromptPanel** (`generation/PromptPanel.tsx`) — shown when a project already has screens (canvas view). Contains:
-- Prompt textarea
-- **Clip button** — attach a reference image for the next generation (same as LandingView clip)
-- **Iterate on [screen]** toggle — when active, the next generation iterates on the selected screen rather than creating a new one
-- **Generate** button — generates a new multi-screen app for the existing project
-- **Replicate** button — only appears when an image is attached (single-screen generation from image)
-
-Note: PromptPanel does NOT have the sketch/draw button. Sketching is only in LandingView. PromptPanel does NOT have the model or design pickers — those live in the toolbar and LandingView respectively.
-
-### DESIGN.md — the design source of truth
-
-Every project has a **DESIGN.md** — a rich prose document that defines the full visual identity of the project:
-- Visual theme & atmosphere
-- Color palette with hex values and roles
-- Typography (fonts, scale, weights)
-- Component styles (buttons, cards, inputs, badges, nav)
-- Layout principles
-- Depth & elevation
-- Do's and Don'ts
-- Responsive behavior
-- Agent Prompt Guide (quick reference for the LLM)
-
-This format is based on [awesome-design-md](https://github.com/nicholasgriffintn/awesome-design-md). Two sources:
-1. **User picks a brand** → planner receives the brand's DESIGN.md and outputs a modified version adapted to the user's app
-2. **Auto** → planner generates a full rich DESIGN.md from scratch
-
-DESIGN.md is stored per-project in the DB and is visible in the WorkspacePanel editor. It is injected into every screen generation so all screens share the same visual identity.
-
-**DESIGN.md ≠ Skills.** DESIGN.md = *what it looks like*. Skills = *how to build things* (layout patterns, functional constraints, accessibility, etc.).
-
-### Design Systems directory
-
-Brand DESIGN.md files live on disk, mounted into the backend container at `/app/design-systems/`. Layout:
+## How a request runs
 
 ```
-design-systems/
-  third-party/
-    awesome-design-md/
-      linear.app/DESIGN.md
-      stripe.com/DESIGN.md
-      ...                        # 50+ brand designs from awesome-design-md
-  user/
-    my-brand/DESIGN.md           # user's own custom designs
+Composer → POST /api/projects/{id}/runs → Studio picks the model and the way of working
+   strong model → Director (director.py): a tool loop. Sets a design, sends painters, looks, edits, stitches, tries
+   small model  → Guided (guided.py): code plans from recipes and looks, the model picks and writes the words
+Painters (paint.py) draw screens side by side. Each is measured (eyes.py) and repaired
+Desk stores the result. Runs (runs.py) writes every event down and sends it over /ws/runs/{id}
 ```
 
-`GET /api/design-systems` scans this tree, extracts each design's accent color and display label, and returns the list for the picker. `GET /api/design-systems/{name}` returns the full content plus preview colors.
+A run goes on when nobody is watching. A page that connects again gets everything after `?after=<seq>`. The person can say something, answer a question or stop at any time.
 
-**How brand selection feeds generation:**
-
-When the user picks a brand (e.g. "linear.app"), the frontend fetches that DESIGN.md and sends it as `reference_design_md` to the backend. `build_design_doc_prompt()` in `backend/src/prompts/design_doc.py` then asks the LLM to *adapt* it for the user's app description — keeping the spirit and values, adapting component descriptions and the Agent Prompt Guide to the new domain. The reference is truncated to 8000 chars before being sent.
-
-When the user picks **Auto**, no reference is provided and the LLM generates a full DESIGN.md from scratch using the domain-specific rules in `DESIGN_DOC_SYSTEM_PROMPT`.
-
-**The 9 required sections** the LLM must output:
-1. Visual Theme & Atmosphere
-2. Color Palette & Roles (exact hex values)
-3. Typography Rules (two distinct Google Fonts)
-4. Component Stylings (buttons, cards, inputs, badges, nav)
-5. Layout Principles (8px grid, max-widths)
-6. Depth & Elevation
-7. Do's and Don'ts
-8. Responsive Behavior
-9. Agent Prompt Guide (color token table + example component prompts)
-
-### Generated screens
-
-Every screen is a **self-contained HTML file**:
-- Tailwind CDN with `tailwind.config` embedded (colors, fonts, radii from DESIGN.md)
-- Google Fonts via CDN link
-- Material Symbols for icons
-- No build step — opens directly in any browser
-
-### Skills
-
-Skills are YAML prompt fragments injected into the LLM for every screen generation when active. They encode functional patterns only (layout templates, a11y, responsive, animation, etc.) — never visual styles (those belong in DESIGN.md or the design system picker). Located in `backend/src/skills/`.
-
----
-
-## Key Files and Directories
+## Where things are
 
 ```
+backend/src/agent/
+  studio      starts runs: the model, the guides and rules it should know, who does the work
+  director    the tool loop for strong models. guided: the way for small ones
+  directions  three ways to go, shown before drawing
+  paint       draws one screen, streams it, repairs it
+  prompts     what the agent knows about its job, in words
+  desk        one project: design, shared parts, screens, history, undo
+  runs        events, questions, steering, the spending limit
+  page        puts a stored screen together: head, shared parts, body
+  design      the design system as data. DESIGN.md is written from it
+  kit, template, drawn     blocks by name, their small template language, and charts, maps and patterns drawn by code
+  eyes, look.js            opens screens in Chromium, takes pictures, measures
+  stitch, press.js, use.js says what a control does, finds dead ones, uses the app like a person
+  app         all screens as one app, and the export
+  web         the only way out to Tailwind, fonts, icons and photos. An allow-list, with a cache
+  photos      finds a photo: our shelf first, then Wikimedia Commons
+  llm, catalogue           one way to talk to every provider, and what each model can do
+backend/src/routers/       thin: they read a request and call the agent package
+backend/src/skills/        guides the agent reads when the work calls for them
+assets/kit/                blocks, looks, recipes, photos, drawings, alive.js. See CONTRIBUTING.md
+
 frontend/src/
-  canvas/
-    CanvasRoot.tsx        React Flow canvas root
-    ScreenNode.tsx        Individual screen node (iframe preview + controls)
-    SketchPad.tsx         Drawing canvas overlay (pen, eraser, shapes, colors, text tool)
-  editor/
-    WorkspacePanel.tsx    Right panel: file tree + CodeMirror editors for DESIGN.md, plan.json, screens
-    CodePanel.tsx         Legacy single-screen code panel (deprecated in favour of WorkspacePanel)
-  generation/
-    LandingView.tsx       Entry screen: prompt box, sketch button, clip button, design/model pickers, examples
-    PromptPanel.tsx       In-canvas prompt bar: prompt, clip, iterate toggle, generate/replicate
-    GenerationStream.tsx  Live token stream panel for single-screen generation (replica)
-    MultiScreenProgress.tsx  Progress overlay for multi-screen app generation
-    IterationChat.tsx     Per-screen iteration chat UI (inside WorkspacePanel)
-    WireframeCanvas.tsx   Simple canvas (unused — SketchPad is used instead)
-  preview/
-    ScreenPreview.tsx     Iframe sandbox for rendering generated HTML
-    PlayModeRunner.tsx    Full-screen clickable prototype mode
-  store/
-    project.ts            Projects + screens state
-    generation.ts         Generation state (streaming, app plan, progress)
-    canvas.ts             Canvas nodes + edges
-    settings.ts           Model selection, theme, API keys
-    log.ts                Activity log entries
-  lib/
-    api.ts                REST API client
-    stream.ts             WebSocket streaming protocol (must stay in sync with backend)
-
-backend/src/
-  routers/
-    generate_app.py       Multi-screen app generation endpoint (WebSocket)
-    generate.py           Single-screen generation endpoint (WebSocket)
-    projects.py           Project CRUD
-    screens.py            Screen CRUD
-    skills.py             Skills list + toggle
-    design_systems.py     Design system list + DESIGN.md content serving
-  prompts/
-    planner.py            Planner LLM prompt (outputs DESIGN.md + tailwind_config + screen plan)
-    html_tailwind.py      Per-screen HTML generation prompt
-  db/
-    schema.sql            SQLite schema
-    seed.py               DB seeding (skills, API keys, migrations)
-  skills/                 One YAML file per skill
+  home/ agent/ canvas/ drawer/ play/ settings/ library/     one folder per place in the app
+  lib/api.ts       every request and every run event, typed
+  lib/bridge.ts    the script inside a drawn screen, for pointing and measuring
+  lib/edit.ts      changes by hand, on the stored HTML
+  store/           project (what's on the desk), run (what's happening), ui (what's open), library
+  index.css        all styles and the colour tokens
 ```
 
----
+## Things you'd trip over
 
-## Critical Non-Obvious Behaviors
+**Screens**
+- A stored screen is a complete HTML file, but its `<head>` is ours and is written again from the design whenever it's saved. Never edit the head of a stored screen.
+- Shared parts (nav, footer) sit between `<!--part:nav-->` and `<!--/part:nav-->`. Changing one in any screen changes it in all of them.
+- Kit pieces are stored expanded, and shown to models and in the code tab in their short form (`desk.short`).
+- A screen from before the agent has another `framework` than `html_tailwind`. `lib/legacy.ts` renders it. It can be redrawn, not edited by hand.
 
-These are the things most likely to trip up an agent that hasn't read the source:
+**What a control does** is written on it: `data-goto="Bag"`, `data-add`, `data-open`, `data-tabs`, `data-sum` and so on. `assets/kit/alive.js` makes them work, and `prompts.PAPER` teaches them. When you add one, change both, and `press.js` if it needs to know that the control isn't dead.
 
-### Generation
+**Running model output**
+- It runs, so it never runs as us: only in frames with `sandbox="allow-scripts"` and no `allow-same-origin`, and `/app` is sent with a CSP sandbox. Don't loosen this.
+- The agent's browser only reaches what `web.py` allows.
 
-- **Max 6 screens per app generation** (`_MAX_SCREENS = 6` in `generate_app.py`). Plans requesting more are silently capped.
-- **Max image size: 5 MB** for screenshot/sketch input. Larger images are rejected.
-- **DESIGN.md truncation**: truncated to **6000 chars** when injected into per-screen prompts. Truncated to **8000 chars** when used as a reference design for adaptation. The full doc is stored in DB; both are read-path truncations only.
-- **Surgical edit mode**: when `edit_mode=True` and `current_code` is provided, the backend asks the LLM for `SEARCH/REPLACE` diff blocks instead of full regeneration. If no valid blocks are found it falls back to full regen. Diff apply tries exact match first, then whitespace-normalized line match. This is separate from regular iteration.
-- **Iteration context max 10 items**: `iteration_context` array is capped at 10 previous prompt/code pairs. Older entries are dropped silently.
-- **Skill parameter substitution**: `{{param_key}}` placeholders in skill `instructions` are replaced with values from `param_values` before injection. No template engine — plain string replace.
-- **Skills selected once per generation** in the backend (`select_skills()`), not per-screen. The same skill set applies to all screens in the run. The `skills_applied` frame tells the frontend which skills were used.
-- **Plan parsing is robust**: the planner output goes through `strip_markdown_fence()`, `<think>` block stripping, then tries to parse as `{app_name, screens, ...}` object first and falls back to a legacy `[...]` array format. Plans over 6 screens are silently capped.
-- **Partial screen failure**: if one screen fails during multi-screen generation, a `screen_failed` frame is sent but generation continues. The project ends up with N-1 screens and no error is surfaced to the user beyond the activity log.
-- **Nav/footer shell reuse**: after the first screen is generated, its `<nav>` and `<footer>` HTML are extracted and injected verbatim into the prompts for all subsequent screens. This enforces visual consistency across screens automatically — do not remove this logic.
-- **Reference image in multi-screen**: if a reference image was attached, it is passed to every screen generation with a prepended extraction instruction, not just the first screen.
-- **Design head injection**: `generate_app.py` injects the Tailwind config + Google Fonts `<head>` block using three fallback strategies: (1) replace existing `<head>` content, (2) inject after `<html>` tag, (3) prepend the full structure. Only `material-symbols` is recognized as an existing icon library — others trigger a new CDN link.
-- **DESIGN.md preview sent to frontend**: only the first **300 chars** of the generated DESIGN.md are sent in the `design_done` frame for the activity log preview. This is not a truncation of what's stored.
+**Runs**
+- An event has a `type` and a flat shape. Adding or changing one means `runs.py` or whoever tells it, `lib/api.ts`, and `agent/Thread.tsx`, in the same change.
+- `doing` and `ink` are only live. Everything else is stored and shown again after a reload.
+- When the limit is reached, the run asks. It doesn't stop by itself.
 
-### Canvas & Persistence
+**Models**
+- Prices, sight and tool support come from the provider's own list where there is one (`catalogue.py`). Never assume tools or pictures.
+- Keys set in Settings win over `.env`, which only fills empty ones at startup.
+- The API masks keys. They are stored as they are, so the database file is private.
 
-- **Canvas is NOT auto-saved**. `updateProjectCanvas()` must be called explicitly after mutations. Closing the browser without triggering a save loses canvas state. The snapshot is loaded on project switch via `loadFromSnapshot()`.
-- **Canvas snapshot format**: serialized React Flow state — `{nodes: [...], edges: [...]}` stored as JSON string in `projects.canvas_snapshot_json`.
-- **Canvas overrides are in-memory only**: design mode allows per-element style and text overrides (`screenOverrides`, `screenTextOverrides` in `canvas.ts`). These are stored in Zustand only — they are cleared on project switch and never persisted to the DB.
-- **Project auto-naming**: new projects are created with the placeholder name "New Project". A fire-and-forget call to `projectsApi.suggestName(prompt, model)` renames it in the background. If the LLM call fails, it falls back to the first two words of the prompt. No error is shown.
-- **Undo history max 50 snapshots** (`MAX_HISTORY = 50` in `canvas.ts`).
+**Skills (guides)**: seeding at startup updates the text of ours, never whether they're on. People's own guides are left alone.
 
-### API Keys
+## Rules for code
 
-- **DB always wins over `.env`**: `seed_api_keys()` only inserts if the DB row is currently empty. Keys set via the Settings UI are never overwritten by environment variables on restart.
-- **API key masking**: keys returned from the settings API are masked as `XXXX****XXXX`. This is applied in the response only — keys are stored unmasked in the DB.
+- **Colours come from CSS variables**, and styles live in `index.css` as classes. Inline styles are only for values that come from data. Red thread (`--you`) is the person, blue thread (`--agent`) is the agent, everywhere.
+- **No `any`**, no `as any`. `mypy --strict`.
+- **Zustand with selectors**: `useProject((s) => s.project)`. No state passed down through many levels.
+- **No `useEffect` where an event handler or a derived value does.**
+- **Comments say why**, or what isn't obvious. No banners, no docstrings that repeat the name, no `console.log`.
+- **Every control has a name** a screen reader can say, works with the keyboard, and is at least 28 px on desktop.
+- **Every new dependency needs a reason** in the pull request, is at least a week old and pinned to an exact version. Both package managers enforce the week.
+- Text for people: short sentences, sentence case, say what happens.
 
-### Sandbox & Preview
-
-- **SHADCN_COMPAT shim**: `sandbox-utils.ts` injects stub implementations of 20+ component names into every iframe — `Button`, `Card`, `Badge`, `Input`, `Label`, `Textarea`, `Avatar`, `Separator`, `Table`, `Tabs`, `Select`, `Dialog`, and more. This prevents "X is not defined" errors when the LLM generates code using component names without imports. Do not remove or weaken this layer.
-- **NAV_SHIM**: also injected into every iframe. Intercepts clicks and posts `{type: 'navigate', selector, ...}` messages to the parent. In-page anchor links (`<a href="#section">`) are allowed through and scroll normally — everything else is intercepted.
-- **Thumbnail capture**: `captureScreenshot()` is called on the ScreenNode iframe ref after generation completes. Result is stored as `thumbnail_data_url` (JPEG data URL) in both the canvas node and the DB.
-- **WebSocket URL**: if `VITE_WS_BACKEND_URL` is not set, the frontend derives the WebSocket URL from `window.location`, choosing `ws:` or `wss:` to match the page protocol. In the Docker setup, Nginx proxies WebSocket connections so both work.
-
-### Streaming Protocol
-
-The WebSocket streaming protocol (`lib/stream.ts`) uses typed frames. Full list:
-
-| Frame | Direction | Meaning |
-|---|---|---|
-| `design_start` | server→client | DESIGN.md generation starting |
-| `design_token` | server→client | DESIGN.md token chunk |
-| `design_done` | server→client | DESIGN.md complete (includes 300-char preview) |
-| `planning` | server→client | plan generation starting |
-| `plan_token` | server→client | plan token chunk |
-| `plan` | server→client | parsed plan ready (array of screen names) |
-| `screen_start` | server→client | individual screen generation starting |
-| `token` | server→client | screen HTML token chunk |
-| `screen_done` | server→client | screen complete (includes full HTML) |
-| `screen_failed` | server→client | screen failed, generation continues |
-| `skills_applied` | server→client | which skills were used |
-| `all_done` | server→client | all screens complete |
-
-Frontend and backend must stay in sync on this protocol — changing frame names or shapes requires updates on both sides.
-
-### Token Counting
-
-- **Frontend `tokenCount` ≠ LLM tokens**. The frontend counts streaming frames (chunks), not actual model tokens. Real token usage is in `DoneFrame.completion_tokens` from the model adapter. These numbers differ significantly.
-
-### Play Mode
-
-- **Flow resolver selector syntax** (`lib/flow-resolver.ts`): matches `#id`, `.class`, `tag.class`, `:contains("text")`, `:nth-of-type(n)` (including full An+B notation), `[attr="val"]`, and combinations. Used to wire navigation between screens. Do not simplify this logic — the variety of selector forms is intentional to handle LLM-generated HTML variation.
-
-### WorkspacePanel
-
-- **File ID convention**: `'design'` → DESIGN.md stream, `'plan'` → plan.json stream, `'screen:{name}'` → screen code. These string keys are used throughout WorkspacePanel to route editor state.
-- **IterationChat** (`generation/IterationChat.tsx`): per-screen multi-turn chat. Builds `iteration_context` array over multiple turns. "Apply" sends generation with `edit_mode: true`. Context is preserved per screen session but not persisted to DB.
-
-### Unfinished / Unused
-
-- **`screen_versions` table** exists in `schema.sql` but no router endpoint reads or writes to it. Screen versioning is unimplemented.
-- **`transition` field on flow edges** (default `'slide'`) exists in the schema and frontend edge model but is never used. Animated transitions between screens in Play Mode are not implemented.
-
----
-
-## Recommended Use Cases
-
-### Good
-
-- Adding or improving UI panels and canvas interactions
-- Improving LLM prompt templates in `backend/src/prompts/`
-- Adding new skills - drop a `.yaml` file in `backend/src/skills/` (see Skills section below)
-- Adding support for new model providers in `backend/src/routers/`
-- Fixing canvas layout or edge-wiring bugs
-- Improving the sandbox rendering in `preview/sandbox-utils.ts`
-- Writing or improving backend tests in `backend/tests/`
-- Refactoring Zustand stores for clarity
-
-### Use with Caution
-
-- **Sandbox security model** (`sandbox-utils.ts`) - the iframe sandbox is carefully scoped; changes can break isolation
-- **Streaming protocol** (`lib/stream.ts`) - frontend and backend must stay in sync
-- **API shape changes** - the frontend depends on backend response shapes; breaking changes need both sides updated together
-- **Skills** - editing an existing skill YAML changes it for all new deployments; existing rows in the DB are not overwritten (INSERT OR IGNORE on `id`)
-
----
-
-## API Keys
-
-Cloud API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`) can be set in `.env`. On startup, `seed_api_keys()` in `backend/src/db/seed.py` writes any non-empty env key into the `settings` table **only if that row is currently empty** — so the DB value always wins. This means keys set via the Settings UI are never silently overwritten by a deploy.
-
----
-
-## Adding Skills
-
-Skills are prompt fragments injected into the LLM when a user activates them. Each skill is a YAML file in `backend/src/skills/`. The backend loads them at startup with `INSERT OR IGNORE`, so:
-
-- New files are picked up after `docker compose up -d backend` (no rebuild needed).
-- On conflict, seed updates `name`, `description`, `instructions`, `examples`, `category`, `sort_order` — so prompt changes in YAML take effect on restart.
-- `is_active` and `param_values` are **never overwritten** — user toggles and edits are safe.
-- The `id` field is the stable key. It must be unique across all files.
-
-### YAML format
-
-```yaml
-id: skill-my-skill          # stable, unique, kebab-case, prefixed with "skill-"
-name: "My Skill"            # display name shown in the UI
-description: "One-liner shown in the skills list"
-category: style             # one of: style, components, brand, constraints, general
-scope: global               # global (all projects) or project (per-project only)
-is_active: false            # false = off by default; user can toggle on
-sort_order: 10              # controls display order; lower = higher in list
-instructions: |
-  The full prompt fragment injected into every generation when this skill is active.
-  Be specific and directive. Write it as instructions to the LLM, not as description.
-  Multi-line YAML block - indent consistently.
-examples: |
-  A short code example showing the expected output style.
-  Used as a reference in the UI (not injected into prompts).
-parameters: []              # [] for no parameters, or a JSON array of param objects
-param_values: {}            # {} for no defaults, or a JSON object of key: value pairs
-```
-
-### Parameterized skills
-
-Parameters let users customize a skill without editing it directly. Use `{{param_key}}` placeholders in `instructions`:
-
-```yaml
-parameters: '[{"key":"primary_color","label":"Primary Color","type":"color","default_value":"#6366f1"}]'
-param_values: '{"primary_color":"#6366f1"}'
-instructions: |
-  Use {{primary_color}} as the primary brand color throughout.
-```
-
-Parameter types: `text`, `color`.
-
-### Rules
-
-- `id` must be unique. Use the filename as a guide: `skill-<filename-without-extension>`.
-- `instructions` is what matters most - write it as precise LLM directives.
-- Keep `examples` short; it is shown in the UI tooltip, not sent to the model.
-- Set `is_active: false` for optional style/pattern skills so users opt in. Set `is_active: true` for foundational constraints (e.g. responsive, cross-screen-consistency) that should apply to every generation.
-- Do not duplicate an existing skill ID - the new file will be silently ignored.
-
----
-
-## Essential Guidelines
-
-### 1. Theming - always use CSS variables
-
-Never hardcode colors. The app supports light and dark themes via CSS variables.
-
-```ts
-// ❌ Wrong
-style={{ background: '#1f2937', color: '#f9fafb' }}
-
-// ✅ Correct
-style={{ background: 'var(--bg-surface)', color: 'var(--text)' }}
-```
-
-Key variables: `--bg-app`, `--bg-surface`, `--bg-subtle`, `--border`, `--border-strong`, `--text`, `--text-secondary`, `--text-muted`, `--primary`
-
-### 2. TypeScript - no `any` escapes
-
-```ts
-// ❌ Wrong
-const data = response as any
-
-// ✅ Correct - type it properly or use unknown with a guard
-```
-
-### 3. State - use Zustand stores, not prop drilling
-
-Access stores with selectors. Avoid passing deeply nested props.
-
-```ts
-const screens = useProjectStore((s) => s.screens)
-```
-
-### 4. Clean up AI-generated noise
-
-Remove before committing:
-- Verbose comments explaining obvious code
-- Placeholder or boilerplate comments
-- Redundant docstrings on simple functions
-- `console.log` debug statements
-
-Keep:
-- Comments explaining non-obvious logic
-- JSDoc on public-facing utilities
-
-### 5. Docker rebuild required for frontend changes
-
-The frontend runs in Docker with a production build - there is no hot reload in the deployed setup.
+## Checks
 
 ```bash
-docker compose build frontend && docker compose up -d frontend
+make check       # types, lint, tests, for both sides
+make up          # the real thing, in Docker. The frontend has no hot reload there
 ```
 
-Always type-check before building:
-```bash
-cd frontend && npx tsc --noEmit
-```
+Tests that talk to a model use fakes (`backend/tests/conftest.py`). `tests/test_app.py` uses a real browser and needs `uv run playwright install chromium` once. `tests/test_kit.py` checks every block in every look, and the contrast of every look, so run it after touching `assets/kit`.
 
----
+Then look at it: open the app, light and dark, and use what you changed.
 
-## Development Workflow
+## Commits and pull requests
 
-### 1. Understand first
-- Read the relevant store and component before changing it
-- Trace how data flows: backend route → Zustand store → component
-
-### 2. Implement
-- Keep changes focused - one concern per PR
-- Follow existing patterns in the file you're editing
-
-### 3. Quality checks
-
-```bash
-# Type check
-cd frontend && npx tsc --noEmit
-cd backend && uv run mypy src
-
-# Lint
-cd frontend && pnpm eslint src --ext ts,tsx
-cd backend && uv run ruff check src
-
-# Backend tests
-cd backend && uv run pytest
-
-# Or all at once
-make typecheck
-make lint
-```
-
-### 4. Rebuild and verify
-
-```bash
-docker compose build frontend && docker compose up -d frontend
-# Open http://localhost:3000 and manually verify the change
-```
-
----
-
-## Anti-Patterns to Avoid
-
-❌ **Don't** hardcode hex colors - use CSS variables
-✅ **Do** use `var(--bg-surface)`, `var(--text)`, etc.
-
-❌ **Don't** use `as any` to silence TypeScript
-✅ **Do** model the type correctly
-
-❌ **Don't** add `useEffect` where derived state or event handlers suffice
-✅ **Do** keep components simple
-
-❌ **Don't** change both frontend and backend shapes in separate PRs
-✅ **Do** keep API contract changes atomic
-
-❌ **Don't** leave AI-generated boilerplate comments in submitted code
-✅ **Do** clean up before opening a PR
-
-❌ **Don't** over-engineer - don't add abstractions for one-off operations
-✅ **Do** keep solutions as simple as the problem requires
-
----
-
-## Example: Adding a New Feature
-
-```bash
-# 1. Read the relevant files first
-# e.g. for a new panel: read the existing panel + its store
-
-# 2. Implement the change
-
-# 3. Type check
-cd frontend && npx tsc --noEmit
-
-# 4. Lint
-cd frontend && pnpm eslint src --ext ts,tsx
-
-# 5. Rebuild
-docker compose build frontend && docker compose up -d frontend
-
-# 6. Manually verify in the browser
-
-# 7. Commit with a clear message
-git commit -m "feat: add X panel with Y capability"
-```
-
----
-
-## Quality Checklist
-
-Before opening a PR:
-
-- [ ] TypeScript passes (`npx tsc --noEmit`)
-- [ ] ESLint passes
-- [ ] Backend mypy + ruff pass (if backend was changed)
-- [ ] Backend tests pass (`uv run pytest`)
-- [ ] CSS variables used - no hardcoded colors
-- [ ] AI-generated noise removed
-- [ ] Docker rebuild tested locally
-- [ ] Change is focused on a single scope
-- [ ] No `console.log` or debug artifacts left
-
----
-
-## Getting Help
-
-- `README.md` - setup and quick start
-- `CONTRIBUTING.md` - contribution requirements
-- GitHub Issues - bug reports and feature requests
+- `feat: …`, `fix: …`, `docs: …`, `build: …`, in plain words. One scope each
+- Frontend and backend sides of one change go together
+- Update this file, the README or CONTRIBUTING when what they say is no longer true
