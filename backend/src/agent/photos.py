@@ -30,7 +30,12 @@ _API = "https://commons.wikimedia.org/w/api.php"
 _AGENT = {"User-Agent": "OpenStitch/1.0 (self-hosted design tool)"}
 _DULL = set(
     "a an the of in on at with and for from by to photo picture image shot view beautiful modern close up "
-    "fresh new small big little warm cosy cozy handmade natural traditional local happy smiling young nice".split()
+    "fresh new small big little warm cosy cozy natural traditional local happy smiling young nice".split()
+)
+# A yellow flower isn't a yellow fabric: these never make a match by themselves.
+_LOOKS = set(
+    "red orange yellow green blue purple pink brown black white grey gray gold dark light bright colourful "
+    "colorful patterned textured striped handmade vintage old".split()
 )
 _SAME = {
     "woman": "portrait-woman",
@@ -137,10 +142,11 @@ class Photos:
         wanted = _stems(words)
         if not wanted:
             return None
+        things = wanted - _stems(" ".join(_LOOKS)) or wanted
         best, score = None, 0.0
         for photo, stems, subject in zip(self.shelf, self._stems, self._subjects, strict=True):
             both = len(wanted & stems)
-            if not both:
+            if not things & stems:
                 continue
             # What it's a photo of comes first. What else is in it counts, but less.
             about = 0.12 if wanted & subject else -0.12
