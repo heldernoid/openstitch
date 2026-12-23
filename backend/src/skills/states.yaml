@@ -1,0 +1,20 @@
+id: skill-states
+name: "Empty, waiting and wrong"
+description: "Empty screens, loading, errors, success and offline"
+category: components
+scope: global
+is_active: true
+sort_order: 15
+instructions: |
+  These are the moments people remember. Design them like the rest.
+
+  - Empty for the first time: say what will live here, show it with one example or drawing, and give the one button that starts it.
+  - Empty after a search: repeat what they looked for, and offer the nearest thing or a way to widen it.
+  - Finished: enjoy it for a line. "Nothing left today" can be a lovely screen.
+  - Waiting: grey shapes where the content will be, in its real layout. Say what takes time when it takes over five seconds.
+  - Wrong: what happened, what is safe, what to do next, in that order. No codes, no "Oops".
+  - Offline: say what still works and since when.
+  - Worked: say it where they pressed, then get out of the way. For something large, a whole screen with what happens now.
+examples: ""
+parameters: []
+param_values: {}

@@ -1,0 +1,37 @@
+<!--block quote-large
+use: One person's words, set large, on a coloured band. Mark made-up quotes as samples.
+sample:
+  tone: brand
+  quote: I'd driven past that beach for eleven years. Turns out you can only reach it by kayak.
+  name: Lena Holm
+  role: Paddles out of Grebbestad
+-->
+<section class="tone-{{tone}} band"><figure class="wrap"><blockquote class="max-w-5xl font-headline" style="font-weight:var(--w-headline);letter-spacing:var(--track);font-size:clamp(1.75rem,4.4vw,3.5rem);line-height:1.15">{{quote}}</blockquote><figcaption class="mt-10 flex items-center gap-4"><kit-avatar name="{{name}}" size="56"></kit-avatar><div><p class="font-semibold">{{name}}</p><p class="text-muted">{{role}}</p></div></figcaption></figure></section>
+<!--/block-->
+
+<!--block quotes-wall
+use: Three to six short quotes in columns of uneven height.
+sample:
+  title: From the guest book
+  items: [{quote: "The stove was already lit when we got there. I nearly cried.", name: Marta Ruiz, role: Cabin 7}, {quote: "No signal, no neighbours, one very confident fox.", name: Idris Cole, role: Cabin 12}, {quote: "We came for two nights and moved our flights.", name: Yuki Tan, role: Cabin 3}, {quote: "Bring slippers. Otherwise perfect.", name: Olof Lind, role: Cabin 9}, {quote: "My son has asked every day since if we can go back.", name: Grace Mbeki, role: Cabin 1}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap"><h2 class="title">{{title}}</h2><div class="mt-10 gap-5 sm:columns-2 lg:columns-3">{{#items}}<figure class="card mb-5 break-inside-avoid p-6"><blockquote class="text-lg leading-relaxed">{{quote}}</blockquote><figcaption class="mt-5 flex items-center gap-3 text-sm"><kit-avatar name="{{name}}" size="38"></kit-avatar><span><strong class="block">{{name}}</strong><span class="text-muted">{{role}}</span></span></figcaption></figure>{{/items}}</div></div></section>
+<!--/block-->
+
+<!--block names-row
+use: A quiet row of places or organisations this is used by, as plain words.
+sample: {text: On the shelf at, names: [Livraria Lello, Pão & Cia, Mercado 1908, Casa Verde, The Long Table]}
+-->
+<section class="tone-{{tone}} border-y border-border"><div class="wrap flex flex-wrap items-center gap-x-10 gap-y-3 py-7"><p class="text-sm text-muted">{{text}}</p>{{#names}}<span class="font-headline text-lg opacity-80" style="font-weight:var(--w-headline)">{{.}}</span>{{/names}}</div></section>
+<!--/block-->
+
+<!--block reviews-summary
+use: A rating with its spread, and two or three reviews. For products, places and hosts.
+sample:
+  title: What 214 people said
+  score: "4.8"
+  spread: "82,12,4,1,1"
+  items: [{name: Carla Dias, when: Two weeks ago, stars: "★★★★★", text: "Thicker than I expected, in a good way. Washed it three times and the blue hasn't moved."}, {name: Sam Okoro, when: In November, stars: "★★★★☆", text: "Lovely print. Order half a metre more than you think you need."}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap grid gap-10 lg:grid-cols-[1fr_1.8fr] lg:gap-16"><div><h2 class="title">{{title}}</h2><p class="my-6 font-headline text-6xl" style="font-weight:var(--w-headline)">{{score}}</p><kit-chart type="rows" values="{{spread}}" labels="5 stars,4 stars,3 stars,2 stars,1 star" unit="%"></kit-chart></div><ul>{{#items}}<li class="border-t border-border py-6"><div class="flex items-center gap-3"><kit-avatar name="{{name}}" size="44"></kit-avatar><div class="flex-1"><p class="font-semibold">{{name}}</p><p class="text-sm text-muted">{{when}}</p></div><span class="text-primary" aria-label="{{stars}}">{{stars}}</span></div><p class="mt-4 leading-relaxed">{{text}}</p></li>{{/items}}</ul></div></section>
+<!--/block-->

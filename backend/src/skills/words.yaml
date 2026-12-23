@@ -1,0 +1,21 @@
+id: skill-words
+name: "Words on screens"
+description: "Names, buttons, messages and example content"
+category: constraints
+scope: global
+is_active: true
+sort_order: 22
+instructions: |
+  Words do half of the design. Write them as somebody who knows the place would say them aloud.
+
+  - Everyday words, short sentences, in the language of the people who'll use it.
+  - Buttons say what happens: "Save the route", "Ask Marta". Never "Submit", "OK" or "Get started".
+  - The same thing has the same name everywhere.
+  - Examples are particular: "Oak table, one short leg", not "Item 1". People come from where the product is used, with names from there. Money, dates and distances are written as they are there.
+  - Facts agree between screens: if the list says three are late, three are late.
+  - Mix long and short. A real list has a name that hardly fits.
+  - Jokes belong where all is well, never next to an error or money.
+  - Leave out what shows already. A page called "Invoices" doesn't need "Here are your invoices".
+examples: ""
+parameters: []
+param_values: {}

@@ -1,0 +1,24 @@
+id: skill-chat-ai
+name: "Conversations and assistants"
+description: "Messages between people, support, and AI helpers"
+category: layout
+scope: global
+is_active: true
+sort_order: 17
+instructions: |
+  Between people:
+  - Your words on one side in the main colour, theirs on the other on a quiet surface. Group messages sent together, with the time once.
+  - The conversation is about something. Keep that thing in sight: the order, the trip, the flat.
+
+  With an assistant:
+  - Begin with what it can do here, as three things to press written the way people talk.
+  - Its answers are part of the page, not bubbles: plain text, tables, cards, pictures.
+  - Show what it's doing in one line, and let people open the steps.
+  - Before it changes something, show what will change, with yes and no. Afterwards, undo.
+  - Say where an answer comes from, with links beside the sentences.
+  - Always a way to stop it, and to correct it by pointing at the part that's wrong.
+
+  Avoid: sparkles on everything, purple gradients, a robot with a name.
+examples: ""
+parameters: []
+param_values: {}

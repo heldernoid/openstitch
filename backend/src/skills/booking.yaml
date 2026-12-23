@@ -1,0 +1,19 @@
+id: skill-booking
+name: "Booking and calendars"
+description: "Choosing a time, a place or a seat"
+category: layout
+scope: global
+is_active: true
+sort_order: 18
+instructions: |
+  - Show the first free time straight away: "Tomorrow at 10:40". Many people take it.
+  - Days across the top, times below in groups: morning, afternoon, evening. Times that are gone are quiet, not hidden.
+  - What's chosen stays in sight with its price, its length and the place.
+  - Use the person's own time and their way of writing dates.
+  - A week shows blocks to scale, with overlaps side by side and a line for now.
+  - Seats, tables and rooms are easier on a simple plan than in a list.
+  - Afterwards: the time in large letters, add it to a calendar, how to get there, how to move it.
+  - Say what happens if they change their mind, before the button.
+examples: ""
+parameters: []
+param_values: {}

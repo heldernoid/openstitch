@@ -1,0 +1,22 @@
+id: skill-tables
+name: "Tables and long lists"
+description: "Rows of anything: invoices, people, orders, files"
+category: components
+scope: global
+is_active: true
+sort_order: 4
+instructions: |
+  People scan down one column and then across one row. Help both.
+
+  - First column: the name they know it by, in the strongest type. Never an ID.
+  - Four to six columns. The rest belongs on the record itself.
+  - Text to the left, numbers to the right, headings aligned with their column.
+  - The state is a word with a small mark of colour. Only what needs attention gets a strong colour.
+  - Lines between rows, or generous space, not both, and no stripes with lines.
+  - Above: what this is, how many there are, search, one or two filters that people really use, and the button that adds one.
+  - Choosing rows reveals the actions for them, in the place where the filters were.
+  - On a phone, each row becomes two lines: name and amount, then state and date. Don't squeeze or scroll sideways.
+  - Say what's at the end: "8 of 48", with a way to see more.
+examples: ""
+parameters: []
+param_values: {}

@@ -63,6 +63,7 @@ class Database:
         self._conn = await aiosqlite.connect(str(path))
         self._conn.row_factory = aiosqlite.Row
         await self._conn.execute("PRAGMA foreign_keys = ON")
+        await self._conn.execute("PRAGMA journal_mode = WAL")
         await self._apply_schema()
         logger.info("database.initialized", path=str(path))
 
@@ -76,18 +77,36 @@ class Database:
         # Safe column migrations for existing databases
         for migration in [
             "ALTER TABLE projects ADD COLUMN design_md TEXT",
+            "ALTER TABLE projects ADD COLUMN design_json TEXT",
+            "ALTER TABLE projects ADD COLUMN parts_json TEXT",
+            "ALTER TABLE projects ADD COLUMN device TEXT NOT NULL DEFAULT 'desktop'",
+            "ALTER TABLE projects ADD COLUMN spent REAL NOT NULL DEFAULT 0",
+            "ALTER TABLE screens ADD COLUMN device TEXT NOT NULL DEFAULT 'desktop'",
+            "ALTER TABLE screens ADD COLUMN height INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE screens ADD COLUMN shot TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE screens ADD COLUMN problems_json TEXT NOT NULL DEFAULT '[]'",
+            "ALTER TABLE screens ADD COLUMN x REAL",
+            "ALTER TABLE screens ADD COLUMN y REAL",
+            "ALTER TABLE screens ADD COLUMN take_of TEXT",
+            "ALTER TABLE screen_versions ADD COLUMN author TEXT NOT NULL DEFAULT 'agent'",
         ]:
             try:
                 await conn.execute(migration)
                 await conn.commit()
-            except Exception:
-                pass  # column already exists
+            except aiosqlite.OperationalError as exc:
+                if "duplicate column" not in str(exc):
+                    raise
         logger.info("database.schema_applied", file=_SCHEMA_FILE.name)
 
     async def close(self) -> None:
         if self._conn is not None:
             await self._conn.close()
             self._conn = None
+
+    @property
+    def folder(self) -> Path:
+        """Where pictures and attached files live, next to the database."""
+        return Path(self._db_path).resolve().parent
 
     @property
     def conn(self) -> aiosqlite.Connection:

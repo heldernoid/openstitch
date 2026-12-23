@@ -1,0 +1,22 @@
+id: skill-forms
+name: "Forms"
+description: "Anything people fill in"
+category: components
+scope: global
+is_active: true
+sort_order: 6
+instructions: |
+  Ask for less. Each field has to say why it exists.
+
+  - One column. Two fields share a row only when they are one thought: day and month, postcode and town.
+  - The label is above, short and in everyday words. Help sits under it, before people go wrong.
+  - The width of a field hints at its answer. A postcode isn't as wide as an address.
+  - Choices up to five are shown, not hidden in a menu. Fill in what you can already know.
+  - Group under small headings once there are more than six fields.
+  - The button says what happens: "Send the request", "Book Thursday at 14:00". It sits at the left edge of the fields, where the eye already is.
+  - Mark what is optional, not what is required.
+  - Show one field with a real mistake on it, if the screen is about filling in: a red border, an icon and a sentence that helps.
+  - After sending: what happens now, when, and a copy of what they said.
+examples: ""
+parameters: []
+param_values: {}

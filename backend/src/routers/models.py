@@ -1,120 +1,57 @@
+"""Checking a key, and getting models for Ollama."""
+
 from __future__ import annotations
+
+import json
 
 import httpx
 import structlog
-from fastapi import APIRouter, Query, Request, WebSocket
+from fastapi import APIRouter, WebSocket
 from pydantic import BaseModel
 
+from ..agent.catalogue import catalogue
 from ..config import config
-from ..db.repositories.settings import SettingsRepository
-from ..models.registry import ModelInfo, registry
+from ..origins import may_connect
 
 logger: structlog.BoundLogger = structlog.get_logger()
 
 router = APIRouter()
 
-_OPENROUTER_BASE = "https://openrouter.ai/api/v1"
-_REFERER = "http://localhost:3000"
-_APP_TITLE = "OpenStitch"
+
+class KeyCheck(BaseModel):
+    provider: str
+    key: str
 
 
-@router.get("/models", response_model=list[ModelInfo])
-async def list_models(request: Request) -> list[ModelInfo]:
-    db = request.app.state.db
-    repo = SettingsRepository(db.conn)
-    key_overrides = await repo.get_api_keys()
-    return await registry.list_available(key_overrides=key_overrides)
+_CHECKS = {
+    "openrouter": ("https://openrouter.ai/api/v1/key", "bearer"),
+    "openai": ("https://api.openai.com/v1/models", "bearer"),
+    "anthropic": ("https://api.anthropic.com/v1/models?limit=1", "x-api-key"),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", "x-goog-api-key"),
+}
 
 
-class OpenRouterModelEntry(BaseModel):
-    id: str
-    name: str
-    context_length: int | None = None
-    prompt_price: str | None = None
-    completion_price: str | None = None
-
-
-@router.get("/openrouter/models", response_model=list[OpenRouterModelEntry])
-async def list_openrouter_models(
-    request: Request,
-    key: str | None = Query(default=None),
-) -> list[OpenRouterModelEntry]:
-    """Proxy the OpenRouter model catalogue. Uses provided key or stored key."""
-    if not key:
-        db = request.app.state.db
-        repo = SettingsRepository(db.conn)
-        settings = await repo.get_api_keys()
-        key = settings.get("openrouter_api_key") or config.openrouter_api_key
-    if not key:
-        return []
-
-    def fmt_price(raw: str | None) -> str | None:
-        if not raw:
-            return None
-        try:
-            v = float(raw) * 1_000_000
-            return f"${v:.3f}"
-        except Exception:
-            return raw
-
+@router.post("/models/check-key")
+async def check_key(body: KeyCheck) -> dict[str, bool | str]:
+    """Whether a key works, without spending anything."""
+    if body.provider not in _CHECKS:
+        return {"ok": False, "error": "I don't know that provider."}
+    url, how = _CHECKS[body.provider]
+    headers = {"Authorization": f"Bearer {body.key}"} if how == "bearer" else {how: body.key}
     try:
         async with httpx.AsyncClient(timeout=15) as client:
-            r = await client.get(
-                f"{_OPENROUTER_BASE}/models",
-                headers={
-                    "Authorization": f"Bearer {key}",
-                    "HTTP-Referer": _REFERER,
-                    "X-Title": _APP_TITLE,
-                },
-            )
-            r.raise_for_status()
-            data = r.json().get("data", [])
-
-        return [
-            OpenRouterModelEntry(
-                id=m["id"],
-                name=m.get("name") or m["id"],
-                context_length=m.get("context_length"),
-                prompt_price=fmt_price(m.get("pricing", {}).get("prompt")),
-                completion_price=fmt_price(m.get("pricing", {}).get("completion")),
-            )
-            for m in data
-        ]
-    except Exception as exc:
-        logger.error("openrouter.list_models_error", error=str(exc))
-        return []
-
-
-class OpenRouterTestRequest(BaseModel):
-    api_key: str
-
-
-@router.post("/openrouter/test")
-async def test_openrouter_connection(
-    body: OpenRouterTestRequest,
-) -> dict[str, bool | str]:
-    """Send a tiny chat completion to verify the key + a model actually responds."""
-    try:
-        async with httpx.AsyncClient(timeout=20) as client:
-            r = await client.post(
-                f"{_OPENROUTER_BASE}/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {body.api_key}",
-                    "Content-Type": "application/json",
-                    "HTTP-Referer": _REFERER,
-                    "X-Title": _APP_TITLE,
-                },
-                json={
-                    "model": "openai/gpt-4o-mini",
-                    "messages": [{"role": "user", "content": "hi"}],
-                    "max_tokens": 5,
-                },
-            )
-        if r.status_code == 200:
-            return {"ok": True}
-        return {"ok": False, "error": r.text[:200]}
-    except Exception as exc:
-        return {"ok": False, "error": str(exc)}
+            answer = await client.get(url, headers={**headers, "anthropic-version": "2023-06-01"})
+    except httpx.HTTPError:
+        return {"ok": False, "error": "It can't be reached. Check the internet connection."}
+    if answer.status_code == 200:
+        catalogue.forget()
+        return {"ok": True}
+    return {
+        "ok": False,
+        "error": "That key isn't accepted."
+        if answer.status_code in (400, 401, 403)
+        else f"It answered with {answer.status_code}.",
+    }
 
 
 class PullRequest(BaseModel):
@@ -124,6 +61,9 @@ class PullRequest(BaseModel):
 @router.websocket("/ws/models/pull")
 async def pull_model_ws(websocket: WebSocket) -> None:
     """Proxy an Ollama model pull and stream progress frames to the client."""
+    if not may_connect(websocket.headers.get("origin"), websocket.headers.get("host")):
+        await websocket.close(1008)
+        return
     await websocket.accept()
 
     try:
@@ -150,10 +90,12 @@ async def pull_model_ws(websocket: WebSocket) -> None:
                 json={"name": model_name, "stream": True},
             ) as resp:
                 if resp.status_code != 200:
-                    await websocket.send_json({
-                        "type": "error",
-                        "message": f"Ollama returned {resp.status_code}",
-                    })
+                    await websocket.send_json(
+                        {
+                            "type": "error",
+                            "message": f"Ollama returned {resp.status_code}",
+                        }
+                    )
                     await websocket.close()
                     return
 
@@ -161,7 +103,6 @@ async def pull_model_ws(websocket: WebSocket) -> None:
                     if not line.strip():
                         continue
                     try:
-                        import json
                         frame = json.loads(line)
                         await websocket.send_json({"type": "progress", **frame})
                         if frame.get("status") == "success":
@@ -175,6 +116,7 @@ async def pull_model_ws(websocket: WebSocket) -> None:
         await websocket.close()
         return
 
+    catalogue.forget()
     await websocket.send_json({"type": "done", "model": model_name})
     await websocket.close()
     logger.info("models.pull_complete", model=model_name)

@@ -1,0 +1,45 @@
+<!--block sign-in
+use: Sign in or sign up. Form left, a drawn cloth or place right. art is a pattern or place name.
+sample: {title: Welcome back, text: "Your group is on month seven.", fields: [{label: Email, type: email, value: "amina@example.com"}, {label: Password, type: password}], button: {label: Sign in, goto: Overview}, other: {text: "New here?", label: Make an account, goto: Sign up}, art: capulana}
+-->
+<section class="tone-{{tone}} grid min-h-[720px] lg:grid-cols-2"><div class="flex flex-col justify-center px-6 py-14 sm:px-16"><form class="mx-auto w-full max-w-sm" onsubmit="return false"><h1 class="title">{{title}}</h1><p class="lead mt-3">{{text}}</p><div class="mt-8 space-y-5">{{#fields}}<label class="block text-sm font-semibold">{{label}}<input type="{{type}}" class="field mt-1.5 font-normal" value="{{value}}"></label>{{/fields}}</div><a href="#" data-goto="{{button.goto}}" class="btn mt-7 w-full">{{button.label}}</a>{{#other}}<p class="mt-6 text-center text-muted">{{other.text}} <a href="#" data-goto="{{other.goto}}" class="font-semibold text-on-background underline underline-offset-4">{{other.label}}</a></p>{{/other}}</form></div><div class="hidden lg:block"><kit-art name="{{art}}" scale="1.6"></kit-art></div></section>
+<!--/block-->
+
+<!--block form-page
+use: A form in parts, each with a heading beside its fields. wide true makes a field take the whole row.
+sample:
+  title: Tell us about the chair
+  parts: [{title: The chair, text: "A photo says more than we can ask.", fields: [{label: "What is it?", value: "Dining chair, probably oak"}, {label: "How many?", value: "6"}, {label: "What's wrong?", area: true, wide: true, value: "Two wobble. One has lost a rung."}]}, {title: You, text: "Only so we can answer.", fields: [{label: Name, value: Rita Moura}, {label: Phone or email, value: "rita@example.com"}]}]
+  button: {label: Send it, goto: Sent}
+  note: We answer the same day, usually before lunch.
+-->
+<section class="tone-{{tone}} band"><form class="wrap max-w-5xl" onsubmit="return false"><h1 class="title">{{title}}</h1>{{#parts}}<div class="mt-10 grid gap-6 border-t border-border pt-8 md:grid-cols-[1fr_2fr]"><div><h2 class="heading">{{title}}</h2><p class="mt-1 text-muted">{{text}}</p></div><div class="grid gap-5 sm:grid-cols-2">{{#fields}}<label class="block text-sm font-semibold {{#wide}}sm:col-span-2{{/wide}}">{{label}}{{#area}}<textarea rows="4" class="field mt-1.5 font-normal">{{value}}</textarea>{{/area}}{{^area}}<input class="field mt-1.5 font-normal" value="{{value}}">{{/area}}</label>{{/fields}}</div></div>{{/parts}}<div class="mt-10 flex flex-wrap items-center gap-5 border-t border-border pt-8"><a href="#" data-goto="{{button.goto}}" class="btn">{{button.label}}</a><p class="text-muted">{{note}}</p></div></form></section>
+<!--/block-->
+
+<!--block settings
+use: Settings with switches, in groups.
+sample:
+  title: Settings
+  groups: [{name: Tell me when, items: [{title: Somebody pays, text: The moment it lands, chosen: true}, {title: An invoice is late, text: On the first day and the seventh, chosen: true}, {title: The week is over, text: "A short summary, Fridays at four"}]}, {name: Money, items: [{title: Set tax aside by itself, text: "23% of everything that comes in", chosen: true}]}]
+-->
+<section class="tone-{{tone}}"><div class="mx-auto max-w-3xl px-5 py-8"><h1 class="title">{{title}}</h1>{{#groups}}<h2 class="heading mt-9">{{name}}</h2><ul class="card mt-3 px-5">{{#items}}<li class="border-t border-border first:border-0"><label class="flex min-h-16 cursor-pointer items-center gap-4 py-4"><span class="flex-1"><strong class="block font-semibold">{{title}}</strong><span class="text-sm text-muted">{{text}}</span></span><input type="checkbox" class="peer sr-only" {{#chosen}}checked{{/chosen}}><span class="relative h-7 w-12 shrink-0 rounded-full bg-muted/60 transition-colors after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-background after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-5"></span></label></li>{{/items}}</ul>{{/groups}}</div></section>
+<!--/block-->
+
+<!--block checkout
+use: Paying. Fields left, what it is and the sum right.
+sample:
+  title: Nearly yours
+  groups: [{name: Where to, fields: [{label: Name, value: Rita Moura, wide: true}, {label: Street, value: Rua do Almada 12, wide: true}, {label: Postcode, value: 4050-030}, {label: Town, value: Porto}]}, {name: Card, fields: [{label: Card number, value: "4242 4242 4242 4242", wide: true}, {label: Expires, value: 08 / 29}, {label: Code, value: "•••"}]}]
+  items: [{label: "Mar de Pemba, 3 m", value: "€42"}, {label: "Avó Rosa, 2 m", value: "€36"}, {label: Sending, value: "€5"}]
+  total: €83
+  button: {label: "Pay €83", goto: Thank you}
+-->
+<section class="tone-{{tone}}"><div class="wrap grid items-start gap-10 py-10 lg:grid-cols-[1.5fr_1fr] lg:gap-16"><form onsubmit="return false"><h1 class="title">{{title}}</h1>{{#groups}}<fieldset class="mt-8"><legend class="heading">{{name}}</legend><div class="mt-4 grid grid-cols-2 gap-4">{{#fields}}<label class="block text-sm font-semibold {{#wide}}col-span-2{{/wide}}">{{label}}<input class="field mt-1.5 font-normal" value="{{value}}"></label>{{/fields}}</div></fieldset>{{/groups}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8 w-full" style="min-height:3.25rem"><span class="icon">lock</span>{{button.label}}</a></form><aside class="card p-6 lg:sticky lg:top-8"><dl class="space-y-3">{{#items}}<div class="flex justify-between gap-4"><dt>{{label}}</dt><dd class="font-medium tabular-nums">{{value}}</dd></div>{{/items}}<div class="flex items-baseline justify-between border-t border-border pt-4"><dt class="font-semibold">Total</dt><dd class="font-headline text-3xl tabular-nums" style="font-weight:var(--w-headline)">{{total}}</dd></div></dl></aside></div></section>
+<!--/block-->
+
+<!--block done
+use: It worked. A tick, what happens next, and where to go.
+sample: {title: "It's on its way", text: "We've cut your fabric. It leaves Maputo tonight.", facts: [{label: Order, value: "4417"}, {label: With you by, value: Thursday 22 January}], button: {label: Back to the shop, goto: Home}}
+-->
+<section class="tone-{{tone}} grid min-h-[560px] place-items-center px-6 py-16 text-center"><div class="w-full max-w-md"><span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-primary text-on-primary"><span class="icon" style="font-size:2.75rem">check</span></span><h1 class="title mt-7">{{title}}</h1><p class="lead mt-3">{{text}}</p><dl class="mt-8 border-t border-border text-left">{{#facts}}<div class="flex justify-between gap-4 border-b border-border py-3.5"><dt class="text-muted">{{label}}</dt><dd class="font-semibold">{{value}}</dd></div>{{/facts}}</dl>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8">{{button.label}}</a>{{/button}}</div></section>
+<!--/block-->

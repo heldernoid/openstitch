@@ -1,0 +1,52 @@
+<!--block front-page
+use: Front page of a paper or magazine. One lead story with a photo, two beside it, a row below.
+sample:
+  lead: {title: The harbour that refused to be a car park, text: "For thirty years the plan was asphalt. Then the fishermen's daughters bought the lease.", by: Rosa Mendes, photo: fishing harbour boats, goto: Story}
+  side: [{title: "Who owns the night bus?", text: "The route map changed at midnight. Nobody told the drivers.", by: Idris Cole, goto: Story}, {title: A short history of the queue, text: "It began with bread.", by: Yuki Tan, goto: Story}]
+  more: [{kind: Food, title: The last tripe seller, goto: Story}, {kind: Football, title: Eleven men and a borrowed pitch, goto: Story}, {kind: Letters, title: "“My street isn't a shortcut”", goto: Story}, {kind: Weather, title: Rain until it stops, goto: Story}]
+-->
+<section class="tone-{{tone}}"><div class="wrap py-8"><div class="grid gap-8 border-b border-on-background pb-8 lg:grid-cols-[1.9fr_1fr] lg:gap-10"><a href="#" data-goto="{{lead.goto}}" class="group block"><img data-photo="{{lead.photo}}" alt="{{lead.photo}}" class="aspect-[16/10] w-full object-cover"><h2 class="display mt-5 group-hover:underline group-hover:decoration-2" style="font-size:clamp(2.25rem,4.8vw,4rem)">{{lead.title}}</h2><p class="lead mt-4 max-w-2xl">{{lead.text}}</p><p class="mt-3 text-sm">By {{lead.by}}</p></a><div class="divide-y divide-border lg:border-l lg:border-border lg:pl-10">{{#side}}<a href="#" data-goto="{{goto}}" class="group block py-6 first:pt-0"><h3 class="font-headline text-2xl leading-tight group-hover:underline md:text-3xl" style="font-weight:var(--w-headline)">{{title}}</h3><p class="mt-2 leading-relaxed text-muted">{{text}}</p><p class="mt-3 text-sm">By {{by}}</p></a>{{/side}}</div></div><ul class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">{{#more}}<li class="border-b border-border py-6 lg:border-b-0"><a href="#" data-goto="{{goto}}" class="group block"><p class="text-sm font-semibold text-primary">{{kind}}</p><h3 class="mt-1.5 font-headline text-xl leading-snug group-hover:underline" style="font-weight:var(--w-headline)">{{title}}</h3></a></li>{{/more}}</ul></div></section>
+<!--/block-->
+
+<!--block article
+use: Something long to read. body is a list of pieces, each with text, or heading, or quote, or photo with caption.
+sample:
+  title: The harbour that refused to be a car park
+  text: For thirty years the plan was asphalt. Then the fishermen's daughters bought the lease.
+  by: Rosa Mendes
+  when: 14 January · nine minutes
+  photo: fishing harbour boats
+  body: [{text: "The first thing Dona Celeste did with the lease was frame it. The second was to paint the harbour office blue, because nobody could tell her not to."}, {text: "The council's drawings are still in a drawer there. Two hundred and twelve spaces, a ticket machine and a small tree. “They were proud of the tree,” she says."}, {heading: Four women and a photocopier}, {text: "What stopped it was dull work. They read the old fishing charter, all sixty pages, and found that the quay couldn't be used for anything that didn't float."}, {quote: "A car floats once."}, {text: "The judge agreed. The boats came back in March, and the café opened in the ticket booth that never sold a ticket."}]
+-->
+<article class="tone-{{tone}}"><header class="mx-auto max-w-4xl px-5 pb-8 pt-12 text-center md:pt-16"><h1 class="display" style="font-size:clamp(2.25rem,5.4vw,4.25rem)">{{title}}</h1><p class="lead mx-auto mt-5 max-w-2xl">{{text}}</p><div class="mt-7 flex items-center justify-center gap-3 text-left text-sm"><kit-avatar name="{{by}}" size="44"></kit-avatar><p><strong class="block">{{by}}</strong><span class="text-muted">{{when}}</span></p></div></header>{{#photo}}<img data-photo="{{photo}}" alt="{{photo}}" class="mx-auto aspect-[2/1] w-full max-w-6xl object-cover">{{/photo}}<div class="mx-auto max-w-[42rem] px-5 py-12 text-[1.1875rem] leading-[1.75]">{{#body}}{{#heading}}<h2 class="mb-3 mt-10 font-headline text-3xl leading-tight" style="font-weight:var(--w-headline)">{{heading}}</h2>{{/heading}}{{#text}}<p class="mb-6">{{text}}</p>{{/text}}{{#quote}}<blockquote class="my-10 border-y-2 border-primary py-6 text-center font-headline text-3xl leading-snug md:-mx-12 md:text-4xl" style="font-weight:var(--w-headline)">{{quote}}</blockquote>{{/quote}}{{/body}}</div></article>
+<!--/block-->
+
+<!--block posts
+use: A list of pieces to read, with dates. For blogs, notes and news.
+sample:
+  title: Notes
+  items: [{when: 9 Jan, title: Why we stopped using staples, text: "They're quick, and then they aren't.", goto: Note}, {when: 18 Dec, title: How to tell oak from ash, text: "Smell it.", goto: Note}, {when: 2 Dec, title: The chair that came back four times, text: "It was never the chair.", goto: Note}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap grid gap-8 lg:grid-cols-[1fr_2.4fr]"><h2 class="title">{{title}}</h2><ul>{{#items}}<li><a href="#" data-goto="{{goto}}" class="group grid gap-1 border-t border-border py-6 sm:grid-cols-[6rem_1fr]"><time class="pt-1 text-sm tabular-nums text-muted">{{when}}</time><div><h3 class="font-headline text-2xl leading-snug group-hover:underline" style="font-weight:var(--w-headline)">{{title}}</h3><p class="mt-1 text-muted">{{text}}</p></div></a></li>{{/items}}</ul></div></section>
+<!--/block-->
+
+<!--block cards-photo
+use: Three photo cards with a title and a line. For articles, courses, trips, recipes.
+sample:
+  title: Start here
+  items: [{photo: kayak calm lake, title: Your first hour, text: "How to get in, sit still and get out dry.", more: 6 minutes, goto: Guide}, {photo: storm sea waves, title: Reading the wind, text: "What the flags, the birds and the water are telling you.", more: 11 minutes, goto: Guide}, {photo: camping tent coast, title: Sleeping on an island, text: "Where you may, where you mayn't, and what to carry home.", more: 8 minutes, goto: Guide}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap"><h2 class="title">{{title}}</h2><ul class="mt-8 grid gap-6 md:grid-cols-3">{{#items}}<li><a href="#" data-goto="{{goto}}" class="card group flex h-full flex-col overflow-hidden"><img data-photo="{{photo}}" alt="{{title}}" class="aspect-[3/2] w-full object-cover"><div class="flex flex-1 flex-col p-6"><h3 class="heading group-hover:underline">{{title}}</h3><p class="mt-2 text-muted">{{text}}</p>{{#more}}<p class="mt-auto pt-5 text-sm font-semibold">{{more}}</p>{{/more}}</div></a></li>{{/items}}</ul></div></section>
+<!--/block-->
+
+<!--block lesson
+use: A course page. The video or drawing left, the chapters right with what's done.
+sample:
+  title: Reading the wind
+  photo: storm sea waves
+  text: Lesson 4 of 9
+  about: "Look up before you look at your phone. Flags show you now, clouds show you the next hour, and the water shows you what it'll feel like."
+  chapters: [{title: Getting in and out, long: "6:10", done: true}, {title: The forward stroke, long: "9:42", done: true}, {title: Stopping, long: "4:55", done: true}, {title: Reading the wind, long: "11:20", now: true}, {title: Going round a headland, long: "8:05"}, {title: When it goes wrong, long: "14:30"}]
+-->
+<section class="tone-{{tone}}"><div class="wrap grid items-start gap-8 py-8 lg:grid-cols-[1.9fr_1fr]"><div><div class="relative overflow-hidden rounded-2xl"><img data-photo="{{photo}}" alt="{{photo}}" class="aspect-video w-full object-cover"><button aria-label="Play {{title}}" class="absolute inset-0 m-auto grid h-20 w-20 place-items-center rounded-full bg-primary text-on-primary"><span class="icon fill" style="font-size:2.75rem">play_arrow</span></button></div><p class="mt-6 text-sm text-muted">{{text}}</p><h1 class="title mt-1">{{title}}</h1><p class="lead mt-4 max-w-2xl">{{about}}</p></div><ol class="card overflow-hidden">{{#chapters}}<li><a href="#" class="flex min-h-16 items-center gap-3.5 border-b border-border px-5 py-3 {{#now}}bg-primary/15 font-semibold{{/now}}"><span class="icon {{#done}}fill text-success{{/done}}">{{#done}}check_circle{{/done}}{{^done}}{{#now}}play_circle{{/now}}{{^now}}radio_button_unchecked{{/now}}{{/done}}</span><span class="flex-1">{{title}}</span><span class="text-sm font-normal tabular-nums text-muted">{{long}}</span></a></li>{{/chapters}}</ol></div></section>
+<!--/block-->

@@ -1,0 +1,19 @@
+id: skill-settings
+name: "Settings and accounts"
+description: "Preferences, profile, team and billing screens"
+category: layout
+scope: global
+is_active: true
+sort_order: 14
+instructions: |
+  People come rarely, for one thing, slightly worried. Help them find it and know it worked.
+
+  - Group by what people think about: "You", "Messages we send", "Who can see this", "Paying". Not by how it's built.
+  - Each row: what it is, a line about what changes, and its current value or a switch on the right.
+  - A switch acts at once. Fields that belong together are saved together, with one button that appears when something changed.
+  - Say what is so now: "Every Monday at 08:00", not only "Weekly digest: on".
+  - Things that can't be undone sit at the bottom, apart, and say exactly what will be lost.
+  - Billing shows what comes next and when, in money, before anything else.
+examples: ""
+parameters: []
+param_values: {}

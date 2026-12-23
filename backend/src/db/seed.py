@@ -4,6 +4,7 @@ Uses INSERT OR IGNORE so:
 - Fresh DB: all YAML skills are inserted.
 - Existing DB: new YAML files get picked up; existing rows (including user edits) are left untouched.
 """
+
 from __future__ import annotations
 
 import json
@@ -73,18 +74,14 @@ async def seed_skills(conn: aiosqlite.Connection) -> None:
         except Exception:
             pass
 
-    # Remove global skills whose YAML files were deleted
-    if valid_ids:
-        placeholders = ",".join("?" * len(valid_ids))
-        deleted = await conn.execute(
-            f"DELETE FROM skills WHERE project_id IS NULL AND id NOT IN ({placeholders})",
-            list(valid_ids),
-        )
-        if deleted.rowcount:
-            logger.info("seed.skills_removed_stale", count=deleted.rowcount)
-    else:
-        # No YAML files at all — remove all global skills
-        await conn.execute("DELETE FROM skills WHERE project_id IS NULL")
+    # Shipped skills whose file is gone go too. People's own have other ids, and stay.
+    placeholders = ",".join("?" * len(valid_ids))
+    deleted = await conn.execute(
+        f"DELETE FROM skills WHERE project_id IS NULL AND id LIKE 'skill-%' AND id NOT IN ({placeholders})",
+        list(valid_ids),
+    )
+    if deleted.rowcount:
+        logger.info("seed.skills_removed_stale", count=deleted.rowcount)
 
     if not skill_files:
         await conn.commit()

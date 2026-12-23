@@ -1,0 +1,147 @@
+<!--block features-list
+use: Three to six points in open columns with an icon and no boxes. Calm.
+sample:
+  title: Made for the water, not the office
+  items: [{icon: air, title: Wind you can trust, text: "Updated every ten minutes from eleven stations along the coast."}, {icon: flag, title: Places to land, text: "Every beach, jetty and flat rock, with who's allowed there."}, {icon: cloud_off, title: Works without signal, text: "Save a route at home. It's all there when the bars disappear."}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap"><h2 class="title max-w-2xl">{{title}}</h2>{{#text}}<p class="lead mt-4 max-w-2xl">{{text}}</p>{{/text}}<div class="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{{#items}}<div><span class="icon text-primary" style="font-size:2rem">{{icon}}</span><h3 class="heading mt-3">{{title}}</h3><p class="mt-2 leading-relaxed text-muted">{{text}}</p></div>{{/items}}</div></div></section>
+<!--/block-->
+
+<!--block features-bento
+use: Five things in boxes of different sizes. The first is the big one and has a photo, the second is in the brand colour with a number.
+sample:
+  title: Everything a small farm runs on
+  main: {title: See the whole field, text: "Satellite pictures every three days show where it's dry.", photo: farm field aerial}
+  number: {value: "31%", text: less water used in the first season}
+  items: [{icon: water_drop, title: Water on time, text: "Valves open when the soil asks."}, {icon: pest_control, title: Early warning, text: "Photos of leaves are checked overnight."}, {icon: groups, title: One list for everybody, text: "Who does what, before breakfast."}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap"><h2 class="title max-w-2xl">{{title}}</h2><div class="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
+  <article class="card flex flex-col overflow-hidden md:col-span-2"><img data-photo="{{main.photo}}" alt="{{main.photo}}" class="h-64 w-full object-cover md:h-72"><div class="p-6"><h3 class="heading">{{main.title}}</h3><p class="mt-2 text-muted">{{main.text}}</p></div></article>
+  <article class="tone-brand flex flex-col justify-between gap-8 p-6 shadow-look" style="border-radius:calc(var(--r)*1.5)"><p class="font-headline text-6xl md:text-7xl" style="font-weight:var(--w-headline);letter-spacing:var(--track)">{{number.value}}</p><p class="text-lg leading-snug">{{number.text}}</p></article>
+  {{#items}}<article class="card p-6"><span class="icon text-primary" style="font-size:1.9rem">{{icon}}</span><h3 class="heading mt-6">{{title}}</h3><p class="mt-2 text-muted">{{text}}</p></article>{{/items}}
+</div></div></section>
+<!--/block-->
+
+<!--block feature-photo
+use: One point told properly. Big photo one side, words and a short list the other. side is left or right, for the photo.
+sample:
+  title: Your loaf has a baker, and she has a name
+  text: Every bag says who shaped it and when it came out of the oven. If it isn't good, you know who to tell.
+  points: [Flour from two mills we visit every month, Nothing older than this morning, Bring the bag back and the next is cheaper]
+  photo: baker bread flour
+  button: {label: Meet the bakers, goto: Bakers}
+-->
+<section class="tone-{{tone}} band"><div class="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-20"><img data-photo="{{photo}}" alt="{{photo}}" class="aspect-[5/4] w-full rounded-2xl object-cover"><div><h2 class="title">{{title}}</h2><p class="lead mt-5">{{text}}</p><ul class="mt-6 space-y-3">{{#points}}<li class="flex gap-3"><span class="icon mt-0.5 text-primary">check</span>{{.}}</li>{{/points}}</ul>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8">{{button.label}}</a>{{/button}}</div></div></section>
+<!--/block-->
+
+<!--block feature-photo-right
+use: Like feature-photo with the photo on the right. Alternate the two.
+sample:
+  title: Rest is part of the plan
+  text: Your week changes when you sleep badly. Skip a day and nothing turns red.
+  points: [Reads your watch, Never adds a run you'd regret]
+  photo: runner forest morning
+-->
+<section class="tone-{{tone}} band"><div class="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-20"><img data-photo="{{photo}}" alt="{{photo}}" class="aspect-[5/4] w-full rounded-2xl object-cover lg:order-last"><div><h2 class="title">{{title}}</h2><p class="lead mt-5">{{text}}</p><ul class="mt-6 space-y-3">{{#points}}<li class="flex gap-3"><span class="icon mt-0.5 text-primary">check</span>{{.}}</li>{{/points}}</ul>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8">{{button.label}}</a>{{/button}}</div></div></section>
+<!--/block-->
+
+<!--block steps
+use: How it works, in three or four numbered steps joined by a line. Only when the order matters.
+sample:
+  tone: tint
+  title: From hello to paid in a week
+  items: [{title: Everybody puts in, text: "The same amount on the first of the month."}, {title: One person takes the pot, text: "The turn is drawn once and everybody sees it."}, {title: It goes round, text: "Until each member has had their turn."}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap"><h2 class="title max-w-2xl">{{title}}</h2><ol class="mt-12 grid gap-8 md:auto-cols-fr md:grid-flow-col md:gap-6">{{#items}}<li class="relative flex gap-5 md:block"><div class="flex flex-col items-center md:flex-row"><span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary font-headline text-lg font-bold text-on-primary">{{n}}</span>{{^last}}<span class="w-px flex-1 bg-border md:ml-4 md:h-px md:w-auto"></span>{{/last}}</div><div class="pb-2 md:pr-4 md:pt-5"><h3 class="heading">{{title}}</h3><p class="mt-2 text-muted">{{text}}</p></div></li>{{/items}}</ol></div></section>
+<!--/block-->
+
+<!--block numbers
+use: Three or four figures that prove something, set large. Only with real or clearly sample figures.
+sample:
+  tone: brand
+  items: [{value: "1,240", label: chairs back in use last year}, {value: 6 days, label: from door to door}, {value: "98%", label: still standing after five years}]
+-->
+<section class="tone-{{tone}}"><dl class="wrap grid gap-8 py-14 sm:auto-cols-fr sm:grid-flow-col md:py-20">{{#items}}<div class="border-t-2 border-on-background pt-4"><dd class="font-headline" style="font-weight:var(--w-headline);font-size:clamp(2.75rem,6vw,4.75rem);line-height:1;letter-spacing:var(--track)">{{value}}</dd><dt class="mt-3 max-w-[16rem]">{{label}}</dt></div>{{/items}}</dl></section>
+<!--/block-->
+
+<!--block gallery
+use: Six photos in an uneven grid, for places, work done, events or food.
+sample: {title: Last summer, photos: [people beach summer, sailing boat sea, campfire night, swimming lake, picnic, sunset coast]}
+-->
+<section class="tone-{{tone}} band"><div class="wrap">{{#title}}<h2 class="title mb-8">{{title}}</h2>{{/title}}<div class="grid auto-rows-[150px] grid-cols-2 gap-3 md:auto-rows-[210px] md:grid-cols-4 md:gap-4 [&>:nth-child(1)]:col-span-2 [&>:nth-child(1)]:row-span-2 [&>:nth-child(4)]:row-span-2 grid-flow-dense md:[&>:nth-child(6)]:col-span-1">{{#photos}}<img data-photo="{{.}}" alt="{{.}}" class="h-full w-full rounded-lg object-cover">{{/photos}}</div></div></section>
+<!--/block-->
+
+<!--block team
+use: The people. Portraits are drawn from their names.
+sample:
+  title: Four people and a van
+  items: [{name: Ana Macuácua, role: Upholstery}, {name: Jonas Berg, role: Frames and joints}, {name: Priya Nair, role: Cane and rush}, {name: Teo Lima, role: Drives the van}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap"><h2 class="title">{{title}}</h2>{{#text}}<p class="lead mt-4 max-w-xl">{{text}}</p>{{/text}}<ul class="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">{{#items}}<li><kit-avatar name="{{name}}" size="120"></kit-avatar><h3 class="heading mt-4">{{name}}</h3><p class="text-muted">{{role}}</p></li>{{/items}}</ul></div></section>
+<!--/block-->
+
+<!--block timeline
+use: Things that happened, or will, with their dates. For history, a programme or a trip.
+sample:
+  title: How the day goes
+  items: [{when: "08:30", title: Coffee on the jetty, text: "Dry suits on, names learned."}, {when: "09:15", title: Out through the sound, text: "Forty minutes with the wind behind."}, {when: "12:00", title: Lunch on Hållö, text: "Fish soup by the lighthouse."}, {when: "15:30", title: Home again, text: "Sauna's already warm."}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap grid gap-10 lg:grid-cols-[1fr_1.7fr]"><h2 class="title">{{title}}</h2><ol>{{#items}}<li class="grid grid-cols-[4.5rem_1fr] gap-5 border-t border-border py-5 sm:grid-cols-[8rem_1fr]"><p class="font-headline text-xl tabular-nums text-primary" style="font-weight:var(--w-headline)">{{when}}</p><div><h3 class="heading">{{title}}</h3><p class="mt-1 text-muted">{{text}}</p></div></li>{{/items}}</ol></div></section>
+<!--/block-->
+
+<!--block compare
+use: This against that, in two columns with ticks. For before and after, or us and them.
+sample:
+  title: Two ways to do your books
+  left: {title: The shoebox, items: [Find the receipt, "Type it in, twice", Guess the tax in March]}
+  right: {title: Ledgerly, items: [Photograph the receipt, It's sorted by the time you sit down, Tax set aside every week]}
+-->
+<section class="tone-{{tone}} band"><div class="wrap"><h2 class="title max-w-2xl">{{title}}</h2><div class="mt-10 grid gap-4 md:grid-cols-2 md:gap-0"><div class="rounded-xl border border-border p-7 md:rounded-r-none md:p-10"><h3 class="heading text-muted">{{left.title}}</h3><ul class="mt-6 space-y-4">{{#left.items}}<li class="flex gap-3 text-muted"><span class="icon mt-0.5">close</span>{{.}}</li>{{/left.items}}</ul></div><div class="tone-brand rounded-xl p-7 md:rounded-l-none md:p-10"><h3 class="heading">{{right.title}}</h3><ul class="mt-6 space-y-4">{{#right.items}}<li class="flex gap-3 font-medium"><span class="icon mt-0.5">check</span>{{.}}</li>{{/right.items}}</ul></div></div></div></section>
+<!--/block-->
+
+<!--block questions
+use: Questions people really ask, folded. The first is open.
+sample:
+  title: Before you ask
+  items: [{question: "What if somebody stops paying?", answer: "The group sees it the same day. You decide together whether to wait, cover it or change the order."}, {question: "Do you hold our money?", answer: "No. It moves between your own accounts. We only keep count."}, {question: "How big can a group be?", answer: "Between four and thirty people."}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap grid gap-10 lg:grid-cols-[1fr_1.7fr]"><h2 class="title">{{title}}</h2><div>{{#items}}<details class="group border-t border-border last:border-b" {{#first}}open{{/first}}><summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5"><span class="heading">{{question}}</span><span class="icon text-primary transition-transform group-open:rotate-45">add</span></summary><p class="max-w-2xl pb-6 leading-relaxed text-muted">{{answer}}</p></details>{{/items}}</div></div></section>
+<!--/block-->
+
+<!--block prices
+use: Two or three plans side by side. Mark one with best true.
+sample:
+  title: Pay for people, not for features
+  items: [{name: Solo, price: "€0", per: for ever, text: "For one person with a side job.", points: [20 invoices a year, One bank account], button: {label: Start, goto: Sign up}}, {name: Studio, price: "€14", per: a month, text: "For up to five people.", points: [Unlimited invoices, Wages and holidays, Your accountant sees it too], button: {label: Try it for 30 days, goto: Sign up}, best: true}, {name: Company, price: "€49", per: a month, text: "When there's a finance person.", points: [Everything in Studio, Approvals, Somebody to call], button: {label: Talk to us, goto: Contact}}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap"><h2 class="title max-w-2xl">{{title}}</h2><div class="mt-10 grid items-stretch gap-5 md:auto-cols-fr md:grid-flow-col">{{#items}}<article class="{{#best}}tone-brand {{/best}}flex flex-col border border-border p-7 {{^best}}bg-surface {{/best}}" style="border-radius:calc(var(--r)*1.5)"><h3 class="heading">{{name}}</h3><p class="mt-1 text-muted">{{text}}</p><p class="mt-6 flex items-baseline gap-2"><span class="font-headline text-5xl" style="font-weight:var(--w-headline);letter-spacing:var(--track)">{{price}}</span><span class="text-muted">{{per}}</span></p><ul class="mb-8 mt-6 space-y-3">{{#points}}<li class="flex gap-3"><span class="icon mt-0.5 text-primary">check</span>{{.}}</li>{{/points}}</ul><a href="#" data-goto="{{button.goto}}" class="btn {{^best}}btn-line {{/best}}mt-auto">{{button.label}}</a></article>{{/items}}</div></div></section>
+<!--/block-->
+
+<!--block price-list
+use: A menu or list of services with prices, joined by dotted lines. For cafés, salons, repairs.
+sample:
+  title: What it costs
+  groups: [{name: Chairs, items: [{label: Wobbly leg, text: "Glued, clamped, two days", price: "€45"}, {label: New cane seat, text: Woven by hand, price: "€120"}, {label: Full upholstery, text: Fabric is extra, price: "€210"}]}, {name: Tables, items: [{label: Ring marks, text: Oiled or waxed after, price: "€60"}, {label: Split top, text: "Joined, never filled", price: "€140"}]}]
+-->
+<section class="tone-{{tone}} band"><div class="wrap"><h2 class="title">{{title}}</h2><div class="mt-10 grid gap-x-16 gap-y-12 md:grid-cols-2">{{#groups}}<div><h3 class="heading border-b-2 border-on-background pb-3">{{name}}</h3><ul>{{#items}}<li class="border-b border-border py-4"><p class="flex items-baseline gap-3 font-semibold"><span>{{label}}</span><span class="flex-1 border-b-2 border-dotted border-border"></span><span class="tabular-nums">{{price}}</span></p><p class="mt-0.5 text-sm text-muted">{{text}}</p></li>{{/items}}</ul></div>{{/groups}}</div></div></section>
+<!--/block-->
+
+<!--block map-section
+use: Where to find it. A drawn map with pins beside opening hours. map is city, coast or hills.
+sample:
+  title: Come by
+  map: city
+  pins: The workshop
+  address: Rua da Rosa 118, Lisbon
+  hours: [{label: Tuesday to Friday, value: "9 to 18"}, {label: Saturday, value: "10 to 14"}, {label: Sunday and Monday, value: Closed}]
+  button: {label: Get directions, icon: directions}
+-->
+<section class="tone-{{tone}} band"><div class="wrap grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-14"><div class="h-[320px] lg:h-[440px]"><kit-map type="{{map}}" pins="{{pins}}"></kit-map></div><div class="self-center"><h2 class="title">{{title}}</h2><p class="lead mt-4">{{address}}</p><dl class="mt-6">{{#hours}}<div class="flex justify-between gap-4 border-t border-border py-3"><dt>{{label}}</dt><dd class="font-semibold tabular-nums">{{value}}</dd></div>{{/hours}}</dl>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-6">{{#button.icon}}<span class="icon">{{button.icon}}</span>{{/button.icon}}{{button.label}}</a>{{/button}}</div></div></section>
+<!--/block-->
+
+<!--block art-band
+use: A picture from the kit beside a few words. When a photo would be wrong. art is any picture name.
+sample: {tone: tint, title: "Lost something?", text: "Tell us the day and the bus. Most things turn up within the week.", art: mailbox, button: {label: Report it, goto: Report}}
+-->
+<section class="tone-{{tone}} band"><div class="wrap flex flex-col items-center gap-10 md:flex-row md:gap-16"><div class="w-56 shrink-0 md:w-80"><kit-art name="{{art}}"></kit-art></div><div><h2 class="title">{{title}}</h2><p class="lead mt-4 max-w-xl">{{text}}</p>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-7">{{button.label}}</a>{{/button}}</div></div></section>
+<!--/block-->

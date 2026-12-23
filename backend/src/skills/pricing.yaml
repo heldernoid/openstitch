@@ -1,0 +1,20 @@
+id: skill-pricing
+name: "Prices"
+description: "Plans, price lists and what's included"
+category: layout
+scope: global
+is_active: true
+sort_order: 11
+instructions: |
+  People want to know which one is for them. Say who each plan is for before what it contains.
+
+  - Two or three plans. Name them after the people or the size of the work, not metals.
+  - The one most people take stands out once, by colour or size, with a reason in words.
+  - Say the whole price: per person or for all, by the month or year, with or without tax.
+  - Four to six lines in each plan. Start with what's different, not a wall of ticks.
+  - If a comparison is needed, put a proper table underneath, grouped, with words where a tick isn't enough.
+  - Answer below: can I stop, what happens to my things, what if we grow, can I try it.
+  - A service or a restaurant needs a list with names, a line about each, and prices in one straight column.
+examples: ""
+parameters: []
+param_values: {}

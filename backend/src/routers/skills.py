@@ -1,9 +1,13 @@
 """Skills CRUD REST endpoints."""
+
 from __future__ import annotations
+
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from ..db.models import Skill
 from ..db.repositories.skills import SkillsRepository
 
 router = APIRouter()
@@ -33,7 +37,7 @@ class PatchSkillBody(BaseModel):
     sort_order: int | None = None
 
 
-def _to_dict(skill) -> dict:  # type: ignore[type-arg]
+def _to_dict(skill: Skill) -> dict[str, Any]:
     return {
         "id": skill.id,
         "name": skill.name,
@@ -52,19 +56,19 @@ def _to_dict(skill) -> dict:  # type: ignore[type-arg]
 
 
 @router.get("/api/skills")
-async def list_global_skills(request: Request) -> list[dict]:
+async def list_global_skills(request: Request) -> list[dict[str, Any]]:
     repo = SkillsRepository(request.app.state.db.conn)
     return [_to_dict(s) for s in await repo.list_global()]
 
 
 @router.get("/api/projects/{project_id}/skills")
-async def list_project_skills(project_id: str, request: Request) -> list[dict]:
+async def list_project_skills(project_id: str, request: Request) -> list[dict[str, Any]]:
     repo = SkillsRepository(request.app.state.db.conn)
     return [_to_dict(s) for s in await repo.list_all_for_project(project_id)]
 
 
 @router.post("/api/skills", status_code=201)
-async def create_global_skill(body: CreateSkillBody, request: Request) -> dict:
+async def create_global_skill(body: CreateSkillBody, request: Request) -> dict[str, Any]:
     repo = SkillsRepository(request.app.state.db.conn)
     skill = await repo.create(
         name=body.name,
@@ -82,7 +86,7 @@ async def create_global_skill(body: CreateSkillBody, request: Request) -> dict:
 
 
 @router.post("/api/projects/{project_id}/skills", status_code=201)
-async def create_project_skill(project_id: str, body: CreateSkillBody, request: Request) -> dict:
+async def create_project_skill(project_id: str, body: CreateSkillBody, request: Request) -> dict[str, Any]:
     repo = SkillsRepository(request.app.state.db.conn)
     skill = await repo.create(
         name=body.name,
@@ -101,7 +105,7 @@ async def create_project_skill(project_id: str, body: CreateSkillBody, request: 
 
 
 @router.patch("/api/skills/{skill_id}")
-async def update_skill(skill_id: str, body: PatchSkillBody, request: Request) -> dict:
+async def update_skill(skill_id: str, body: PatchSkillBody, request: Request) -> dict[str, Any]:
     repo = SkillsRepository(request.app.state.db.conn)
     patch = {k: v for k, v in body.model_dump().items() if v is not None}
     skill = await repo.update(skill_id, patch)

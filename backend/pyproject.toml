@@ -12,6 +12,7 @@ dependencies = [
     "Pillow>=10.3.0",
     "structlog>=24.1.0",
     "pyyaml>=6.0",
+    "playwright==1.66.0",
 ]
 
 [project.optional-dependencies]
@@ -23,16 +24,26 @@ dev = [
     "types-Pillow>=10.2.0",
 ]
 
+[tool.uv]
+# A version has to be public for a week before we take it.
+exclude-newer = "7 days"
+
 [tool.mypy]
 python_version = "3.11"
 strict = true
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+module = "yaml"
+ignore_missing_imports = true
+
 [tool.ruff]
-line-length = 88
+line-length = 120
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
+select = ["E", "F", "I", "UP", "B"]
+# The formatter keeps code within the line. What is left are long strings.
+ignore = ["E501"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -1,0 +1,156 @@
+<!--block hero-split
+use: Opening with words left and a tall photo right. Safe for almost anything.
+sample:
+  title: The coast is closer than you think
+  text: Eighty-four paddling routes between Göteborg and Strömstad, with today's wind and a place to land when it turns.
+  button: {label: Find a route, goto: Routes}
+  second: {label: How it works, goto: Guides}
+  photo: kayak granite islands sea
+  note: {title: 4 m/s from the south-west, text: "Good for beginners until 16:00", icon: air}
+-->
+<section class="tone-{{tone}} overflow-hidden">
+  <div class="wrap grid items-center gap-10 py-12 lg:min-h-[640px] lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+    <div><h1 class="display">{{title}}</h1><p class="lead mt-6 max-w-lg">{{text}}</p>
+      <div class="mt-8 flex flex-wrap gap-3">{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn">{{button.label}}</a>{{/button}}{{#second}}<a href="#" data-goto="{{second.goto}}" class="btn btn-line">{{second.label}}</a>{{/second}}</div></div>
+    <div class="relative"><img data-photo="{{photo}}" alt="{{photo}}" class="aspect-[4/5] max-h-[560px] w-full rounded-2xl object-cover">
+      {{#note}}<div class="card absolute bottom-5 left-5 right-5 flex items-center gap-3 p-4 sm:right-auto lg:-left-10"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary"><span class="icon">{{note.icon}}</span></span><div><p class="font-semibold">{{note.title}}</p><p class="text-sm text-muted">{{note.text}}</p></div></div>{{/note}}</div>
+  </div>
+</section>
+<!--/block-->
+
+<!--block hero-photo
+use: Opening with one great photo across the whole screen and words low on it. For places, food, travel, events.
+sample:
+  title: Sleep where the road ends
+  text: Nineteen cabins without a neighbour in sight.
+  button: {label: See the cabins, goto: Cabins}
+  photo: cabin mountains lake
+-->
+<section class="relative isolate flex min-h-[620px] items-end overflow-hidden bg-black lg:min-h-[720px]">
+  <img data-photo="{{photo}}" alt="{{photo}}" class="absolute inset-0 -z-10 h-full w-full object-cover"><div class="absolute inset-0 -z-10" style="background:linear-gradient(to top,rgb(0 0 0/.82),rgb(0 0 0/.35) 45%,rgb(0 0 0/.05) 75%)"></div>
+  <div class="wrap pb-14 pt-40 text-white"><h1 class="display max-w-3xl">{{title}}</h1><div class="mt-5 flex flex-wrap items-end justify-between gap-6"><p class="max-w-md text-lg leading-relaxed">{{text}}</p>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn">{{button.label}}</a>{{/button}}</div></div>
+</section>
+<!--/block-->
+
+<!--block hero-place
+use: Opening over a drawn landscape in the product's own colours. No photo needed. place is hills, sea, mountains, city, forest, night or dunes.
+sample:
+  title: Good weather, ten minutes early
+  text: A forecast for the exact field you're standing in.
+  button: {label: Check my field, goto: Forecast}
+  place: hills
+-->
+<section class="tone-{{tone}} relative isolate overflow-hidden">
+  <div class="wrap relative z-10 pb-[300px] pt-16 text-center md:pb-[380px] md:pt-24"><h1 class="display mx-auto max-w-4xl">{{title}}</h1><p class="lead mx-auto mt-5 max-w-xl">{{text}}</p>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8">{{button.label}}</a>{{/button}}</div>
+  <div class="absolute inset-x-0 bottom-0 -z-0 h-[340px] md:h-[420px]" style="mask-image:linear-gradient(to bottom,transparent,#000 35%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 35%)"><kit-place name="{{place}}"></kit-place></div>
+</section>
+<!--/block-->
+
+<!--block hero-cloth
+use: Opening on a field of printed pattern with the words on a patch. Loud, warm, crafted. pattern is capulana, sunburst, scales, weave, waves, leaves, diamonds, mudcloth, stitches or terrazzo.
+sample:
+  title: Two metres of somebody's Sunday best
+  text: Printed cotton from Maputo, Nampula and Beira, cut to order.
+  button: {label: See every print, goto: Prints}
+  pattern: capulana
+-->
+<section class="relative isolate overflow-hidden"><div class="absolute inset-0 -z-10"><kit-pattern name="{{pattern}}" scale="1.3"></kit-pattern></div>
+  <div class="wrap py-16 md:py-28"><div class="bg-background p-8 text-on-background md:w-[62%] md:p-14" style="border-radius:var(--r)"><h1 class="display">{{title}}</h1><p class="lead mt-5 max-w-lg">{{text}}</p>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8">{{button.label}}</a>{{/button}}</div></div>
+</section>
+<!--/block-->
+
+<!--block hero-words
+use: Opening with only words, set very large. For studios, writing, manifestos and anything sure of itself.
+sample:
+  title: We fix chairs. That's the whole business.
+  text: Forty years, one workshop, about nine thousand chairs.
+  button: {label: Send us a photo of yours, goto: Repairs}
+  facts: [{value: 1984, label: Opened}, {value: 6 days, label: Usual repair}, {value: "From €45", label: A wobbly leg}]
+-->
+<section class="tone-{{tone}}"><div class="wrap pb-12 pt-20 md:pt-32"><h1 class="max-w-5xl font-headline" style="font-weight:var(--w-headline);letter-spacing:var(--track);text-transform:var(--case);font-size:clamp(2.75rem,8.4vw,7rem);line-height:.98">{{title}}</h1>
+  <div class="mt-10 flex flex-wrap items-end justify-between gap-8"><p class="lead max-w-md">{{text}}</p>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn">{{button.label}}</a>{{/button}}</div>
+  {{#facts}}{{#first}}<dl class="mt-16 grid grid-cols-1 gap-x-8 gap-y-4 border-t-2 border-on-background pt-5 sm:grid-cols-3">{{/first}}<div class="flex items-baseline justify-between gap-3 sm:block"><dt class="text-sm text-muted">{{label}}</dt><dd class="font-headline text-2xl" style="font-weight:var(--w-headline)">{{value}}</dd></div>{{#last}}</dl>{{/last}}{{/facts}}
+</div></section>
+<!--/block-->
+
+<!--block hero-product
+use: Opening for software. Words centred, and the product itself below in a window, showing a number and a chart.
+sample:
+  title: Know what you can spend before you spend it
+  text: Ledgerly turns invoices, wages and tax into one number you can trust.
+  button: {label: Start free, goto: Sign up}
+  second: {label: See a real account, goto: Overview}
+  screen: {title: Safe to spend, value: "€18,240", change: "6% more than last month", values: "9,11,10,13,12,15,14,17,18", labels: "Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec"}
+  rows: [{label: Unpaid invoices, value: "€7,310"}, {label: Tax set aside, value: "€4,120"}, {label: Wages on Friday, value: "€9,800"}]
+-->
+<section class="tone-{{tone}} overflow-hidden"><div class="wrap pt-16 text-center md:pt-24"><h1 class="display mx-auto max-w-4xl">{{title}}</h1><p class="lead mx-auto mt-6 max-w-2xl">{{text}}</p>
+  <div class="mt-8 flex flex-wrap justify-center gap-3">{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn">{{button.label}}</a>{{/button}}{{#second}}<a href="#" data-goto="{{second.goto}}" class="btn btn-line">{{second.label}}</a>{{/second}}</div>
+  <div class="card mx-auto mt-14 max-w-5xl overflow-hidden rounded-b-none border-b-0 text-left"><div class="grid md:grid-cols-[1.7fr_1fr]"><div class="p-6 md:p-8"><p class="text-sm text-muted">{{screen.title}}</p><p class="mt-1 font-headline text-4xl md:text-5xl" style="font-weight:var(--w-headline)">{{screen.value}}</p><p class="mb-6 mt-2 flex items-center gap-1 text-sm font-medium"><span class="icon text-success">trending_up</span>{{screen.change}}</p><kit-chart type="area" values="{{screen.values}}" labels="{{screen.labels}}" height="190"></kit-chart></div>
+  <ul class="border-t border-border md:border-l md:border-t-0">{{#rows}}<li class="flex items-center justify-between gap-4 border-b border-border px-6 py-5"><span class="text-muted">{{label}}</span><strong class="tabular-nums">{{value}}</strong></li>{{/rows}}</ul></div></div>
+</div></section>
+<!--/block-->
+
+<!--block hero-phone
+use: Opening for a phone app. Words left, the app on a drawn phone right.
+sample:
+  tone: brand
+  title: Quit by not quite quitting
+  text: One fewer each day. Stubb keeps count, and keeps quiet about it.
+  button: {label: Get the app}
+  screen: {title: Today, value: 4 left, text: One fewer than yesterday, ring: 60, rows: [{icon: wb_sunny, label: With coffee, value: "08:10"}, {icon: lunch_dining, label: After lunch, value: "13:25"}, {icon: directions_walk, label: Walk home, value: Skipped}]}
+-->
+<section class="tone-{{tone}} overflow-hidden"><div class="wrap grid items-end gap-12 pt-14 lg:grid-cols-[1.2fr_1fr] lg:pt-20"><div class="self-center lg:pb-24"><h1 class="display">{{title}}</h1><p class="lead mt-6 max-w-lg">{{text}}</p>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8">{{button.label}}</a>{{/button}}</div>
+  <div class="tone-plain mx-auto h-[520px] w-[300px] max-w-full rounded-t-[44px] border-[10px] border-b-0 border-black bg-background px-5 pt-8 text-on-background"><p class="font-headline text-xl font-bold">{{screen.title}}</p><div class="my-6 flex justify-center"><kit-chart type="ring" value="{{screen.ring}}" height="168" middle="{{screen.value}}"></kit-chart></div><p class="text-center text-sm text-muted">{{screen.text}}</p>
+  <ul class="mt-6 space-y-2">{{#screen.rows}}<li class="flex items-center gap-3 rounded bg-surface px-3 py-3 text-sm"><span class="icon text-primary">{{icon}}</span><span class="flex-1 font-medium">{{label}}</span><span class="text-muted">{{value}}</span></li>{{/screen.rows}}</ul></div>
+</div></section>
+<!--/block-->
+
+<!--block hero-search
+use: Opening where the first thing people do is search or book. Up to three fields.
+sample:
+  title: A desk for the day, in any town
+  photo: cafe interior window
+  fields: [{label: Where, value: Lisbon, icon: location_on}, {label: When, value: Thu 8 January, icon: calendar_month}, {label: Who, value: 2 people, icon: group}]
+  button: {label: Find a desk, goto: Results}
+  popular: [Porto, Braga, Setúbal, Évora]
+-->
+<section class="tone-{{tone}}"><div class="wrap pt-8"><div class="relative isolate overflow-hidden rounded-2xl"><img data-photo="{{photo}}" alt="{{photo}}" class="absolute inset-0 -z-10 h-full w-full object-cover"><div class="absolute inset-0 -z-10 bg-black/50"></div><div class="px-6 pb-32 pt-20 text-center md:pb-40 md:pt-28"><h1 class="display mx-auto max-w-3xl text-white">{{title}}</h1></div></div>
+  <form class="card relative mx-auto -mt-20 grid max-w-5xl md:-mt-11 gap-2 p-3 md:grid-cols-[repeat(3,1fr)_auto] md:items-center" onsubmit="return false">{{#fields}}<label class="flex items-center gap-3 rounded px-3 py-2 hover:bg-surface-alt/60"><span class="icon text-primary">{{icon}}</span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold">{{label}}</span><input class="w-full border-0 bg-transparent p-0 text-base text-muted focus:ring-0" value="{{value}}"></span></label>{{/fields}}<a href="#" data-goto="{{button.goto}}" class="btn h-full">{{button.label}}</a></form>
+  {{#popular}}{{#first}}<div class="flex flex-wrap items-center justify-center gap-2 py-6 text-sm"><span class="text-muted">Popular:</span>{{/first}}<a href="#" class="chip min-h-10">{{.}}</a>{{#last}}</div>{{/last}}{{/popular}}
+</div></section>
+<!--/block-->
+
+<!--block hero-collage
+use: Opening with four photos of different sizes beside the words. For communities, markets, food and events.
+sample:
+  title: Eat at somebody's table tonight
+  text: Home cooks in your neighbourhood, six seats, one long table.
+  button: {label: Find a table, goto: Tables}
+  photos: [shared dinner table food, cook kitchen, fresh bread, market vegetables]
+-->
+<section class="tone-{{tone}} overflow-hidden"><div class="wrap grid items-center gap-10 py-12 lg:grid-cols-2 lg:gap-16 lg:py-16"><div><h1 class="display">{{title}}</h1><p class="lead mt-6 max-w-lg">{{text}}</p>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8">{{button.label}}</a>{{/button}}</div>
+  <div class="grid h-[420px] grid-cols-2 grid-rows-6 gap-3 md:h-[560px] md:gap-4 [&>:nth-child(1)]:row-span-4 [&>:nth-child(2)]:row-span-2 [&>:nth-child(3)]:row-span-4 [&>:nth-child(4)]:row-span-2">{{#photos}}<img data-photo="{{.}}" alt="{{.}}" class="h-full w-full rounded-xl object-cover">{{/photos}}</div>
+</div></section>
+<!--/block-->
+
+<!--block hero-event
+use: Opening for an event, concert, festival or launch. Date set huge, on a colour.
+sample:
+  tone: brand
+  day: "14"
+  month: March
+  title: Festival da Marrabenta
+  text: Three stages, eleven bands and one very long night on the waterfront.
+  place: Costa do Sol, Maputo
+  button: {label: Get tickets, goto: Tickets}
+  pattern: sunburst
+-->
+<section class="tone-{{tone}} grid lg:grid-cols-[1.25fr_1fr]"><div class="px-[clamp(1.25rem,4vw,3rem)] py-14 lg:py-20"><p class="flex items-end gap-4 font-headline" style="font-weight:var(--w-headline)"><span style="font-size:clamp(8rem,20vw,17rem);line-height:.78;letter-spacing:-.05em">{{day}}</span><span class="text-3xl md:text-5xl">{{month}}</span></p><h1 class="title mt-10 max-w-xl">{{title}}</h1><p class="lead mt-4 max-w-lg">{{text}}</p><p class="mt-5 flex items-center gap-2 font-medium"><span class="icon">location_on</span>{{place}}</p>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn mt-8">{{button.label}}</a>{{/button}}</div><div class="min-h-[260px]"><kit-pattern name="{{pattern}}" scale="2"></kit-pattern></div></section>
+<!--/block-->
+
+<!--block page-title
+use: Plain opening for an inner page. Title, a line, maybe a button.
+sample: {title: Routes, text: "84 routes, sorted by how the wind looks today.", button: {label: Suggest a route, icon: add}}
+-->
+<section class="tone-{{tone}}"><div class="wrap flex flex-wrap items-end justify-between gap-6 pb-8 pt-12 md:pt-16"><div class="max-w-2xl"><h1 class="title">{{title}}</h1>{{#text}}<p class="lead mt-3">{{text}}</p>{{/text}}</div>{{#button}}<a href="#" data-goto="{{button.goto}}" class="btn">{{#button.icon}}<span class="icon">{{button.icon}}</span>{{/button.icon}}{{button.label}}</a>{{/button}}</div></section>
+<!--/block-->

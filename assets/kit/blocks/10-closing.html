@@ -1,0 +1,27 @@
+<!--block closing-band
+use: The last ask on a page. One line, one button, full colour.
+sample: {tone: brand, title: The wind drops at ten, button: {label: Plan tomorrow, goto: Plan}}
+-->
+<section class="tone-{{tone}}"><div class="wrap flex flex-wrap items-center justify-between gap-8 py-16 md:py-24"><h2 class="display max-w-3xl" style="font-size:clamp(2.25rem,5vw,4rem)">{{title}}</h2><a href="#" data-goto="{{button.goto}}" class="btn" style="min-height:3.5rem;padding-inline:1.75rem;font-size:1.0625rem">{{button.label}}</a></div></section>
+<!--/block-->
+
+<!--block closing-cloth
+use: The last ask on a patch of printed pattern.
+sample: {pattern: scales, title: "Not sure which one?", text: "Tell us what you're making. We'll send three small pieces to hold.", button: {label: Ask for samples, goto: Samples}}
+-->
+<section class="relative isolate overflow-hidden"><div class="absolute inset-0 -z-10"><kit-pattern name="{{pattern}}" scale="1.4"></kit-pattern></div><div class="wrap py-16 md:py-24"><div class="mx-auto max-w-2xl bg-background p-8 text-center text-on-background md:p-14" style="border-radius:calc(var(--r)*1.5)"><h2 class="title">{{title}}</h2><p class="lead mt-4">{{text}}</p><a href="#" data-goto="{{button.goto}}" class="btn mt-7">{{button.label}}</a></div></div></section>
+<!--/block-->
+
+<!--block newsletter
+use: One field to leave an email in, with an honest promise.
+sample: {tone: tint, title: One letter a month, text: "New prints, who made them, and nothing else.", label: Your email, button: Sign me up}
+-->
+<section class="tone-{{tone}}"><div class="wrap grid items-center gap-8 py-14 md:grid-cols-2 md:py-20"><div><h2 class="title">{{title}}</h2><p class="lead mt-3">{{text}}</p></div><form class="flex flex-col gap-3 sm:flex-row" onsubmit="return false"><label class="flex-1"><span class="sr-only">{{label}}</span><input type="email" class="field" style="min-height:3.25rem" placeholder="{{label}}"></label><button class="btn" style="min-height:3.25rem">{{button}}</button></form></div></section>
+<!--/block-->
+
+<!--block closing-photo
+use: The last ask over a photo.
+sample: {photo: sunset sea coast, title: See you on the water, button: {label: Find a route, goto: Routes}}
+-->
+<section class="relative isolate overflow-hidden bg-black"><img data-photo="{{photo}}" alt="{{photo}}" class="absolute inset-0 -z-10 h-full w-full object-cover"><div class="absolute inset-0 -z-10 bg-black/55"></div><div class="wrap py-28 text-center text-white md:py-40"><h2 class="display mx-auto max-w-4xl">{{title}}</h2><a href="#" data-goto="{{button.goto}}" class="btn mt-9">{{button.label}}</a></div></section>
+<!--/block-->

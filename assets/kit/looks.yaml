@@ -1,0 +1,578 @@
+# Complete art directions. Every one is checked for contrast by tests/test_kit.py.
+# id, what it suits, the idea behind it, and every value a design needs.
+- id: tide
+  name: Tide table
+  for: [sea, sailing, kayak, weather, outdoors, travel, coast]
+  design:
+    name: Tide table
+    idea: "A harbour notice board: cold white, deep water, one buoy-orange mark."
+    colors: {background: "#f4f9fa", surface: "#ffffff", surface-alt: "#dfecee", on-background: "#0c2a33", on-surface: "#0c2a33", muted: "#49636b", border: "#c3d6da", primary: "#0b5563", primary-hover: "#083f4a", on-primary: "#ffffff", accent: "#f26430", on-accent: "#1c0a02"}
+    fonts: {headline: Familjen Grotesk, body: Familjen Grotesk}
+    radius: 10px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: soft
+    shadow: soft
+    line: thin
+    space: normal
+- id: capulana
+  name: Capulana
+  for: [fabric, fashion, africa, market, craft, culture, shop]
+  design:
+    name: Capulana
+    idea: "Printed cotton: cobalt, madder and marigold laid flat, no shading."
+    colors: {background: "#ffffff", surface: "#fff3d6", surface-alt: "#ffe3a1", on-background: "#14143c", on-surface: "#14143c", muted: "#55557a", border: "#e6d3a0", primary: "#1d2fbf", primary-hover: "#141f8a", on-primary: "#ffffff", accent: "#e3203f", on-accent: "#ffffff"}
+    fonts: {headline: Bowlby One, body: Work Sans}
+    radius: 0px
+    weight: 400
+    tracking: tight
+    case: none
+    buttons: square
+    shadow: none
+    line: thick
+    space: normal
+- id: ledger
+  name: Ledger
+  for: [finance, accounting, invoices, bank, business, admin]
+  design:
+    name: Ledger
+    idea: "A well-kept account book: ruled lines, green ink, figures first."
+    colors: {background: "#ffffff", surface: "#f3f7f4", surface-alt: "#e0ebe4", on-background: "#10231a", on-surface: "#10231a", muted: "#4b6155", border: "#cddbd2", primary: "#0f6b43", primary-hover: "#0a5133", on-primary: "#ffffff", accent: "#d8f26e", on-accent: "#16240a"}
+    fonts: {headline: Hanken Grotesk, body: Hanken Grotesk}
+    radius: 6px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: soft
+    shadow: none
+    line: thin
+    space: tight
+- id: nightshift
+  name: Night shift
+  for: [developer, devops, monitoring, security, data, code, dark]
+  design:
+    name: Night shift
+    idea: "A control room at three in the morning. One light is on."
+    colors: {background: "#0d1012", surface: "#161b1e", surface-alt: "#232a2f", on-background: "#e8eef0", on-surface: "#e8eef0", muted: "#97a5ab", border: "#2c353b", primary: "#5be49b", primary-hover: "#8af0b8", on-primary: "#06210f", accent: "#ffb454", on-accent: "#261500"}
+    fonts: {headline: JetBrains Mono, body: Inter}
+    radius: 4px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: square
+    shadow: none
+    line: thin
+    space: tight
+- id: bakery
+  name: Saturday bakery
+  for: [food, bakery, cafe, restaurant, recipes, cooking]
+  design:
+    name: Saturday bakery
+    idea: "Paper bags, blackcurrant jam and a hand-painted window."
+    colors: {background: "#fff8f3", surface: "#ffffff", surface-alt: "#fde5da", on-background: "#3a0f24", on-surface: "#3a0f24", muted: "#7a4a5d", border: "#f1cdbf", primary: "#8c1c4b", primary-hover: "#6b1238", on-primary: "#ffffff", accent: "#ffb000", on-accent: "#2b1a00"}
+    fonts: {headline: Chango, body: Karla}
+    radius: 18px
+    weight: 400
+    tracking: normal
+    case: none
+    buttons: pill
+    shadow: none
+    line: thin
+    space: normal
+- id: clinic
+  name: Good clinic
+  for: [health, medical, doctor, pharmacy, care, insurance]
+  design:
+    name: Good clinic
+    idea: "Daylight and clean linen. Nothing shouts, everything's findable."
+    colors: {background: "#fbfdff", surface: "#eef5fb", surface-alt: "#dbe8f3", on-background: "#12263a", on-surface: "#12263a", muted: "#50647a", border: "#cbdbe9", primary: "#1764c0", primary-hover: "#104c95", on-primary: "#ffffff", accent: "#ffd166", on-accent: "#2b2000"}
+    fonts: {headline: Figtree, body: Figtree}
+    radius: 12px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: pill
+    shadow: soft
+    line: thin
+    space: airy
+- id: moss
+  name: Moss
+  for: [nature, garden, farm, plants, sustainability, food]
+  design:
+    name: Moss
+    idea: "Wet stone and moss, with one flower."
+    colors: {background: "#f3f5ec", surface: "#ffffff", surface-alt: "#e1e7d2", on-background: "#1d2a17", on-surface: "#1d2a17", muted: "#566349", border: "#cdd6ba", primary: "#3c6320", primary-hover: "#2c4b16", on-primary: "#ffffff", accent: "#e85d9c", on-accent: "#2b0616"}
+    fonts: {headline: Bitter, body: Nunito Sans}
+    radius: 8px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: soft
+    shadow: none
+    line: thin
+    space: normal
+- id: gazette
+  name: Gazette
+  for: [news, magazine, writing, blog, journal, publishing]
+  design:
+    name: Gazette
+    idea: "Black ink, white paper, one red rule. Pictures do the colour."
+    colors: {background: "#ffffff", surface: "#f4f4f2", surface-alt: "#e6e6e2", on-background: "#111111", on-surface: "#111111", muted: "#585856", border: "#cfcfca", primary: "#111111", primary-hover: "#3a3a3a", on-primary: "#ffffff", accent: "#c8102e", on-accent: "#ffffff"}
+    fonts: {headline: Newsreader, body: Libre Franklin}
+    radius: 0px
+    weight: 600
+    tracking: tight
+    case: none
+    buttons: square
+    shadow: none
+    line: thin
+    space: normal
+- id: broadsheet
+  name: Pink pages
+  for: [business news, finance, analysis, reports]
+  design:
+    name: Pink pages
+    idea: "A salmon-coloured paper read on the train."
+    colors: {background: "#fff1e5", surface: "#ffffff", surface-alt: "#f5dfcd", on-background: "#26180f", on-surface: "#26180f", muted: "#6b5546", border: "#e2c9b3", primary: "#0a5e66", primary-hover: "#07464c", on-primary: "#ffffff", accent: "#990f3d", on-accent: "#ffffff"}
+    fonts: {headline: Playfair Display, body: Source Sans 3}
+    radius: 0px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: square
+    shadow: none
+    line: thin
+    space: tight
+- id: arcade
+  name: Arcade
+  for: [games, kids, fun, quiz, entertainment]
+  design:
+    name: Arcade
+    idea: "Everything's a button and wants to be pressed."
+    colors: {background: "#fff7fd", surface: "#ffffff", surface-alt: "#ffe0f3", on-background: "#26104a", on-surface: "#26104a", muted: "#665388", border: "#e2c6ef", primary: "#6a21e0", primary-hover: "#5117b0", on-primary: "#ffffff", accent: "#ffd400", on-accent: "#2a2200"}
+    fonts: {headline: Lilita One, body: Nunito}
+    radius: 20px
+    weight: 400
+    tracking: normal
+    case: none
+    buttons: pill
+    shadow: hard
+    line: thick
+    space: normal
+- id: concrete
+  name: Concrete
+  for: [architecture, studio, portfolio, gallery, design]
+  design:
+    name: Concrete
+    idea: "Raw wall, big type, no decoration."
+    colors: {background: "#e9e9e6", surface: "#f5f5f3", surface-alt: "#d6d6d1", on-background: "#161616", on-surface: "#161616", muted: "#555552", border: "#bcbcb6", primary: "#161616", primary-hover: "#3b3b3b", on-primary: "#ffffff", accent: "#ff4b1f", on-accent: "#240700"}
+    fonts: {headline: Archivo Black, body: Archivo}
+    radius: 0px
+    weight: 400
+    tracking: tight
+    case: none
+    buttons: square
+    shadow: none
+    line: thick
+    space: airy
+- id: sauna
+  name: Sauna
+  for: [wellness, spa, meditation, yoga, sleep, calm]
+  design:
+    name: Sauna
+    idea: "Warm wood, cold lake, nobody talking."
+    colors: {background: "#f7f3ee", surface: "#ffffff", surface-alt: "#eadfd3", on-background: "#2c211b", on-surface: "#2c211b", muted: "#6e5d52", border: "#d9cabb", primary: "#7a3e22", primary-hover: "#5d2e18", on-primary: "#ffffff", accent: "#6fb7c4", on-accent: "#06262c"}
+    fonts: {headline: Gowun Batang, body: Mulish}
+    radius: 14px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: pill
+    shadow: none
+    line: none
+    space: airy
+- id: midnight
+  name: Midnight radio
+  for: [music, podcast, audio, streaming, film, dark]
+  design:
+    name: Midnight radio
+    idea: "A dial glowing in a dark kitchen."
+    colors: {background: "#160f1e", surface: "#22182d", surface-alt: "#33253f", on-background: "#f6eefb", on-surface: "#f6eefb", muted: "#b7a4c4", border: "#3d2d4b", primary: "#ff7a5c", primary-hover: "#ff9b84", on-primary: "#2b0a02", accent: "#8de0d0", on-accent: "#04241e"}
+    fonts: {headline: Unbounded, body: Outfit}
+    radius: 16px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: pill
+    shadow: none
+    line: thin
+    space: normal
+- id: sprint
+  name: Sprint
+  for: [sport, fitness, running, gym, training, performance]
+  design:
+    name: Sprint
+    idea: "Track lines and stopwatch numbers."
+    colors: {background: "#ffffff", surface: "#f1f1f1", surface-alt: "#e0e0e0", on-background: "#0a0a0a", on-surface: "#0a0a0a", muted: "#525252", border: "#cccccc", primary: "#e8ff00", primary-hover: "#d2e800", on-primary: "#141700", accent: "#0a0a0a", on-accent: "#ffffff"}
+    fonts: {headline: Anton, body: Barlow}
+    radius: 2px
+    weight: 400
+    tracking: normal
+    case: uppercase
+    buttons: square
+    shadow: none
+    line: thick
+    space: tight
+- id: postcard
+  name: Postcard
+  for: [travel, hotel, holiday, tourism, booking]
+  design:
+    name: Postcard
+    idea: "A 1960s airline poster: flat sun, flat sea."
+    colors: {background: "#fffaf0", surface: "#ffffff", surface-alt: "#dff1f0", on-background: "#0e3047", on-surface: "#0e3047", muted: "#4e6777", border: "#cfe0df", primary: "#e4572e", primary-hover: "#bf4220", on-primary: "#ffffff", accent: "#17a398", on-accent: "#021f1c"}
+    fonts: {headline: Righteous, body: Rubik}
+    radius: 14px
+    weight: 400
+    tracking: normal
+    case: none
+    buttons: pill
+    shadow: none
+    line: thin
+    space: normal
+- id: lab
+  name: Laboratory
+  for: [science, research, education, data, biotech]
+  design:
+    name: Laboratory
+    idea: "Graph paper and careful labels."
+    colors: {background: "#ffffff", surface: "#f2f6ff", surface-alt: "#dfe8fb", on-background: "#0a1a3f", on-surface: "#0a1a3f", muted: "#4a597d", border: "#c8d5ef", primary: "#2b4bff", primary-hover: "#1c36cc", on-primary: "#ffffff", accent: "#00c2a8", on-accent: "#002b25"}
+    fonts: {headline: Space Grotesk, body: IBM Plex Sans}
+    radius: 4px
+    weight: 600
+    tracking: tight
+    case: none
+    buttons: soft
+    shadow: none
+    line: thin
+    space: normal
+- id: atelier
+  name: Atelier
+  for: [fashion, luxury, beauty, jewellery, perfume]
+  design:
+    name: Atelier
+    idea: "Almost nothing, placed exactly."
+    colors: {background: "#ffffff", surface: "#f7f6f4", surface-alt: "#ebe8e3", on-background: "#1a1816", on-surface: "#1a1816", muted: "#66605a", border: "#dedad3", primary: "#1a1816", primary-hover: "#45403b", on-primary: "#ffffff", accent: "#a88b5a", on-accent: "#1b1406"}
+    fonts: {headline: Italiana, body: Jost}
+    radius: 0px
+    weight: 400
+    tracking: normal
+    case: none
+    buttons: square
+    shadow: none
+    line: thin
+    space: airy
+- id: hedge
+  name: Hedgerow
+  for: [children, school, family, storytelling, parenting]
+  design:
+    name: Hedgerow
+    idea: "A picture book left in the grass."
+    colors: {background: "#fffdf2", surface: "#ffffff", surface-alt: "#e6f2c9", on-background: "#223016", on-surface: "#223016", muted: "#5b6a4a", border: "#d6e3b8", primary: "#d1345b", primary-hover: "#a92546", on-primary: "#ffffff", accent: "#4aa564", on-accent: "#04210d"}
+    fonts: {headline: Grandstander, body: Quicksand}
+    radius: 22px
+    weight: 800
+    tracking: normal
+    case: none
+    buttons: pill
+    shadow: none
+    line: thick
+    space: normal
+- id: switchboard
+  name: Switchboard
+  for: [saas, productivity, crm, teams, project, tools]
+  design:
+    name: Switchboard
+    idea: "Coloured patch cables on a plain white desk."
+    colors: {background: "#ffffff", surface: "#f6f5fa", surface-alt: "#e8e5f3", on-background: "#1b1730", on-surface: "#1b1730", muted: "#5c5775", border: "#d7d3e6", primary: "#4b2ee6", primary-hover: "#3920b5", on-primary: "#ffffff", accent: "#ff8a3d", on-accent: "#2b1100"}
+    fonts: {headline: Bricolage Grotesque, body: DM Sans}
+    radius: 10px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: soft
+    shadow: soft
+    line: thin
+    space: normal
+- id: civic
+  name: Civic
+  for: [government, public service, council, nonprofit, transport]
+  design:
+    name: Civic
+    idea: "A sign you can read from across the road."
+    colors: {background: "#ffffff", surface: "#f3f2f1", surface-alt: "#e4e2e0", on-background: "#0b0c0c", on-surface: "#0b0c0c", muted: "#505a5f", border: "#b1b4b6", primary: "#1d5f3f", primary-hover: "#14452d", on-primary: "#ffffff", accent: "#ffdd00", on-accent: "#231f00"}
+    fonts: {headline: Public Sans, body: Public Sans}
+    radius: 2px
+    weight: 800
+    tracking: tight
+    case: none
+    buttons: square
+    shadow: none
+    line: thick
+    space: normal
+- id: diner
+  name: Diner
+  for: [burger, fast food, delivery, bar, drinks]
+  design:
+    name: Diner
+    idea: "Red vinyl, mustard and a chequered floor."
+    colors: {background: "#fffdf8", surface: "#fff0d1", surface-alt: "#ffe0a3", on-background: "#2a0a06", on-surface: "#2a0a06", muted: "#734a3c", border: "#f0d29a", primary: "#c81d11", primary-hover: "#9c140b", on-primary: "#ffffff", accent: "#ffc21a", on-accent: "#2b1c00"}
+    fonts: {headline: Alfa Slab One, body: Cabin}
+    radius: 10px
+    weight: 400
+    tracking: normal
+    case: none
+    buttons: soft
+    shadow: hard
+    line: thick
+    space: normal
+- id: fjord
+  name: Fjord
+  for: [scandinavian, cabins, outdoors, hiking, furniture]
+  design:
+    name: Fjord
+    idea: "Slate water, snow light and a red boathouse."
+    colors: {background: "#f2f4f6", surface: "#ffffff", surface-alt: "#dde3e8", on-background: "#17212b", on-surface: "#17212b", muted: "#536171", border: "#c7d0d8", primary: "#2b4157", primary-hover: "#1d2e3f", on-primary: "#ffffff", accent: "#b8322a", on-accent: "#ffffff"}
+    fonts: {headline: Schibsted Grotesk, body: Schibsted Grotesk}
+    radius: 6px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: soft
+    shadow: lifted
+    line: none
+    space: airy
+- id: terminal
+  name: Terminal green
+  for: [hacker, crypto, api, retro, dev tools, dark]
+  design:
+    name: Terminal green
+    idea: "Phosphor on glass."
+    colors: {background: "#050a06", surface: "#0c150e", surface-alt: "#17241a", on-background: "#d5f7dc", on-surface: "#d5f7dc", muted: "#83a98c", border: "#1f3325", primary: "#39ff7a", primary-hover: "#7dffa8", on-primary: "#002b10", accent: "#ff5c8a", on-accent: "#2d0010"}
+    fonts: {headline: VT323, body: IBM Plex Mono}
+    radius: 0px
+    weight: 400
+    tracking: wide
+    case: none
+    buttons: square
+    shadow: none
+    line: thin
+    space: tight
+- id: violet
+  name: Ultraviolet
+  for: [nightlife, club, event, festival, tickets, dark]
+  design:
+    name: Ultraviolet
+    idea: "A stamp on the back of your hand under a black light."
+    colors: {background: "#0c0620", surface: "#170d35", surface-alt: "#26184f", on-background: "#f3eeff", on-surface: "#f3eeff", muted: "#a99acb", border: "#33235f", primary: "#d6ff3f", primary-hover: "#e4ff80", on-primary: "#1c2600", accent: "#ff4fa3", on-accent: "#2e0017"}
+    fonts: {headline: Dela Gothic One, body: Sora}
+    radius: 8px
+    weight: 400
+    tracking: tight
+    case: none
+    buttons: pill
+    shadow: none
+    line: thin
+    space: normal
+- id: orchard
+  name: Orchard
+  for: [grocery, organic, juice, market, delivery, fresh]
+  design:
+    name: Orchard
+    idea: "Fruit stickers on a green crate."
+    colors: {background: "#f8fcf3", surface: "#ffffff", surface-alt: "#e4f3d3", on-background: "#173314", on-surface: "#173314", muted: "#4d6a48", border: "#cfe4bd", primary: "#1f7a2e", primary-hover: "#165c21", on-primary: "#ffffff", accent: "#ff6b35", on-accent: "#290d00"}
+    fonts: {headline: Fredoka, body: Fredoka}
+    radius: 16px
+    weight: 600
+    tracking: normal
+    case: none
+    buttons: pill
+    shadow: none
+    line: thin
+    space: normal
+- id: slate
+  name: Slate
+  for: [enterprise, dashboard, analytics, admin, b2b, logistics]
+  design:
+    name: Slate
+    idea: "Quiet greys, so that colour always means something."
+    colors: {background: "#f6f7f9", surface: "#ffffff", surface-alt: "#e9ecf1", on-background: "#161b26", on-surface: "#161b26", muted: "#566076", border: "#d5dae3", primary: "#1f4fd8", primary-hover: "#173da8", on-primary: "#ffffff", accent: "#0fa3a3", on-accent: "#002424"}
+    fonts: {headline: Geist, body: Geist}
+    radius: 8px
+    weight: 600
+    tracking: tight
+    case: none
+    buttons: soft
+    shadow: soft
+    line: thin
+    space: tight
+- id: harvest
+  name: Harvest
+  for: [agriculture, wine, coffee, craft, provenance]
+  design:
+    name: Harvest
+    idea: "Burlap, aubergine and late sun."
+    colors: {background: "#fbf6ec", surface: "#ffffff", surface-alt: "#efe3c9", on-background: "#2d1b2e", on-surface: "#2d1b2e", muted: "#6b566a", border: "#dccfb2", primary: "#5b2a5e", primary-hover: "#431d46", on-primary: "#ffffff", accent: "#e09f1f", on-accent: "#2a1b00"}
+    fonts: {headline: Zilla Slab, body: Assistant}
+    radius: 4px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: soft
+    shadow: none
+    line: thin
+    space: normal
+- id: signal
+  name: Signal
+  for: [charity, activism, community, campaign, politics]
+  design:
+    name: Signal
+    idea: "A placard, painted the night before."
+    colors: {background: "#ffffff", surface: "#fff200", surface-alt: "#f5e600", on-background: "#0b0b0b", on-surface: "#0b0b0b", muted: "#4a4a1c", border: "#d9cc00", primary: "#0b0b0b", primary-hover: "#333333", on-primary: "#fff200", accent: "#ff2e2e", on-accent: "#240000"}
+    fonts: {headline: Bebas Neue, body: Work Sans}
+    radius: 0px
+    weight: 400
+    tracking: wide
+    case: uppercase
+    buttons: square
+    shadow: none
+    line: thick
+    space: tight
+- id: porcelain
+  name: Porcelain
+  for: [tea, ceramics, japan, home, decor, craft]
+  design:
+    name: Porcelain
+    idea: "Cobalt brushwork on a white bowl."
+    colors: {background: "#fbfcfd", surface: "#f0f4f8", surface-alt: "#dce6f0", on-background: "#0d1f45", on-surface: "#0d1f45", muted: "#51618a", border: "#c6d4e4", primary: "#1c3faa", primary-hover: "#142f80", on-primary: "#ffffff", accent: "#e06c75", on-accent: "#2b0609"}
+    fonts: {headline: Shippori Mincho, body: Zen Kaku Gothic New}
+    radius: 2px
+    weight: 700
+    tracking: normal
+    case: none
+    buttons: square
+    shadow: none
+    line: thin
+    space: airy
+- id: mint
+  name: Mint tin
+  for: [dating, social, messaging, community, lifestyle]
+  design:
+    name: Mint tin
+    idea: "Fresh, a bit cheeky, fits in a pocket."
+    colors: {background: "#f1fbf8", surface: "#ffffff", surface-alt: "#cdf0e6", on-background: "#0f2b2a", on-surface: "#0f2b2a", muted: "#48696a", border: "#b4ddd3", primary: "#00796b", primary-hover: "#005b50", on-primary: "#ffffff", accent: "#ff5d73", on-accent: "#2d0008"}
+    fonts: {headline: Baloo 2, body: Mukta}
+    radius: 24px
+    weight: 800
+    tracking: tight
+    case: none
+    buttons: pill
+    shadow: none
+    line: none
+    space: normal
+- id: plum
+  name: Plum line
+  for: [books, library, education, course, learning]
+  design:
+    name: Plum line
+    idea: "Spines on a shelf, read ones turned round."
+    colors: {background: "#fdf9fc", surface: "#ffffff", surface-alt: "#f1e2ee", on-background: "#2f1230", on-surface: "#2f1230", muted: "#6f5170", border: "#e0cadd", primary: "#8a2f7a", primary-hover: "#6a215d", on-primary: "#ffffff", accent: "#2fb5a0", on-accent: "#02231e"}
+    fonts: {headline: Fraunces, body: Nunito Sans}
+    radius: 10px
+    weight: 700
+    tracking: tight
+    case: none
+    buttons: soft
+    shadow: soft
+    line: thin
+    space: normal
+- id: garage
+  name: Garage
+  for: [cars, repair, tools, industry, construction]
+  design:
+    name: Garage
+    idea: "Hazard tape, oil and a clean spanner."
+    colors: {background: "#f5f5f0", surface: "#ffffff", surface-alt: "#e3e3db", on-background: "#191a1c", on-surface: "#191a1c", muted: "#595b5e", border: "#c9c9bf", primary: "#ff8200", primary-hover: "#e07200", on-primary: "#221000", accent: "#191a1c", on-accent: "#ffffff"}
+    fonts: {headline: Saira Condensed, body: Saira}
+    radius: 2px
+    weight: 800
+    tracking: normal
+    case: uppercase
+    buttons: square
+    shadow: none
+    line: thick
+    space: tight
+- id: cloud
+  name: Cloud nine
+  for: [ai, assistant, startup, app, technology]
+  design:
+    name: Cloud nine
+    idea: "Morning sky from the wing seat."
+    colors: {background: "#f5faff", surface: "#ffffff", surface-alt: "#dcedff", on-background: "#0b2545", on-surface: "#0b2545", muted: "#4d6585", border: "#c5dcf4", primary: "#0a66ff", primary-hover: "#0550cc", on-primary: "#ffffff", accent: "#ffc145", on-accent: "#2b1c00"}
+    fonts: {headline: Plus Jakarta Sans, body: Plus Jakarta Sans}
+    radius: 16px
+    weight: 800
+    tracking: tight
+    case: none
+    buttons: pill
+    shadow: lifted
+    line: none
+    space: airy
+- id: desert
+  name: Desert post
+  for: [photography, travel, adventure, vintage, desert]
+  design:
+    name: Desert post
+    idea: "Sun-bleached sign, long shadow, turquoise door."
+    colors: {background: "#fdf5ea", surface: "#ffffff", surface-alt: "#f7dfc3", on-background: "#3b1d14", on-surface: "#3b1d14", muted: "#7d5a4b", border: "#ecd0b0", primary: "#0d7c7c", primary-hover: "#085d5d", on-primary: "#ffffff", accent: "#d9532c", on-accent: "#ffffff"}
+    fonts: {headline: Rye, body: Lato}
+    radius: 4px
+    weight: 400
+    tracking: normal
+    case: none
+    buttons: soft
+    shadow: none
+    line: thin
+    space: normal
+- id: stage
+  name: Stage
+  for: [theatre, cinema, arts, museum, culture, dark]
+  design:
+    name: Stage
+    idea: "House lights down. Velvet, brass, one spotlight."
+    colors: {background: "#14080c", surface: "#22101a", surface-alt: "#341a27", on-background: "#fbeef0", on-surface: "#fbeef0", muted: "#c5a3ac", border: "#45222f", primary: "#e8b64c", primary-hover: "#f0c977", on-primary: "#2a1a00", accent: "#d43a5e", on-accent: "#ffffff"}
+    fonts: {headline: Limelight, body: Figtree}
+    radius: 4px
+    weight: 400
+    tracking: normal
+    case: none
+    buttons: square
+    shadow: none
+    line: thin
+    space: airy
+- id: rail
+  name: Night train
+  for: [transport, logistics, tickets, schedule, maps]
+  design:
+    name: Night train
+    idea: "A departures board: dark enamel, clear numbers."
+    colors: {background: "#ffffff", surface: "#eef2f6", surface-alt: "#d8e0e9", on-background: "#0b1f33", on-surface: "#0b1f33", muted: "#4b5f74", border: "#c2ceda", primary: "#003a70", primary-hover: "#002a52", on-primary: "#ffffff", accent: "#ffcf00", on-accent: "#261f00"}
+    fonts: {headline: Overpass, body: Overpass}
+    radius: 4px
+    weight: 800
+    tracking: tight
+    case: none
+    buttons: soft
+    shadow: none
+    line: thin
+    space: tight

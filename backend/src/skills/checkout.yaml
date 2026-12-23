@@ -1,0 +1,20 @@
+id: skill-checkout
+name: "Checkout and payment"
+description: "The way from a full bag to a paid order"
+category: layout
+scope: global
+is_active: true
+sort_order: 10
+instructions: |
+  Quiet is the point. Leave out the shop's navigation and keep the logo, the steps and a way to get help.
+
+  - One page with three parts, or three short steps: where it goes, how it gets there, how you pay.
+  - The order stays in sight: pictures, amounts, delivery, tax, total. On a phone it's a line at the top that opens.
+  - Buying without an account comes first. Offer the account afterwards.
+  - Ways to pay that are usual in that country, as large rows with a mark for the chosen one.
+  - Card number, date and code are three fields with an example in each.
+  - The button carries the amount: "Pay €84.50".
+  - After paying: a number, when it arrives, where the receipt went, and what to do if something's wrong.
+examples: ""
+parameters: []
+param_values: {}

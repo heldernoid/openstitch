@@ -1,0 +1,19 @@
+id: skill-search-filter
+name: "Search and results"
+description: "Finding one thing among many"
+category: layout
+scope: global
+is_active: true
+sort_order: 16
+instructions: |
+  - The search field is as large as its importance. If finding is the product, it is the opening.
+  - Before typing: recent searches and three real examples, not an empty box.
+  - Results repeat the words they looked for and say how many there are and in what order.
+  - Each result shows what helps to choose between them: for a room the price, the place and one picture, not the description.
+  - The filters people use most are chips above the results. The rest open from the side.
+  - Chosen filters stay visible and each can be removed.
+  - With places, list and map go together: a number in the list is the same number on the map.
+  - Always show what to do when nothing fits.
+examples: ""
+parameters: []
+param_values: {}

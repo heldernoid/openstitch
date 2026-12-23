@@ -21,5 +21,8 @@ class Config(BaseSettings):
     db_path: str = "./data/openstitch.db"
     log_level: str = "info"
 
+    # Where assets/ is. Empty looks for it next to the code.
+    assets_dir: str = ""
+
 
 config = Config()

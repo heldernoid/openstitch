@@ -8,16 +8,13 @@ class SettingsRepository:
         self.conn = conn
 
     async def get(self, key: str) -> str | None:
-        async with self.conn.execute(
-            "SELECT value FROM settings WHERE key = ?", (key,)
-        ) as cur:
+        async with self.conn.execute("SELECT value FROM settings WHERE key = ?", (key,)) as cur:
             row = await cur.fetchone()
             return str(row[0]) if row else None
 
     async def set(self, key: str, value: str) -> None:
         await self.conn.execute(
-            "INSERT INTO settings (key, value) VALUES (?, ?)"
-            " ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
             (key, value),
         )
         await self.conn.commit()

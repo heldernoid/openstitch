@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
+from ..agent.catalogue import catalogue
 from ..db.repositories.settings import SettingsRepository
 
 router = APIRouter()
@@ -37,4 +38,8 @@ async def get_settings(request: Request) -> dict[str, str]:
 async def set_setting(key: str, body: SettingValue, request: Request) -> None:
     db = request.app.state.db
     repo = SettingsRepository(db.conn)
-    await repo.set(key, body.value)
+    if key in _SENSITIVE and "****" in body.value:
+        return  # the masked value came back, so nothing changed
+    await repo.set(key, body.value.strip())
+    if key in _SENSITIVE:
+        catalogue.forget()

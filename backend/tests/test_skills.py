@@ -1,65 +1,54 @@
-"""Tests for skill YAML files in src/skills/."""
+"""Guides: short, about judgement, and never in the way of the project's own design."""
+
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
+import aiosqlite
 import pytest
 import yaml
 
-SKILLS_DIR = Path(__file__).parent.parent / "src" / "skills"
+from src.db import seed
+from src.db.database import Database
+
+FILES = sorted((Path(__file__).parent.parent / "src" / "skills").glob("*.yaml"))
 
 
-def test_design_style_skills_removed() -> None:
-    removed = [
-        "brutalism.yaml",
-        "claymorphism.yaml",
-        "darkmode.yaml",
-        "glass.yaml",
-        "material3.yaml",
-        "shadcn.yaml",
-    ]
-    for filename in removed:
-        assert not (SKILLS_DIR / filename).exists(), (
-            f"{filename} should have been removed but still exists"
-        )
+@pytest.mark.parametrize("file", FILES, ids=lambda f: f.stem)
+def test_every_guide_is_complete_and_short(file: Path) -> None:
+    guide = yaml.safe_load(file.read_text())
+    assert guide["id"] == f"skill-{file.stem}"
+    assert guide["name"] and guide["description"]
+    assert 400 < len(guide["instructions"]) < 2500
 
 
-def test_functional_skills_present() -> None:
-    required = [
-        "a11y.yaml",
-        "placeholder-images.yaml",
-        "responsive.yaml",
-        "admin-dashboard.yaml",
-        "auth-flows.yaml",
-        "data-visualization.yaml",
-    ]
-    for filename in required:
-        assert (SKILLS_DIR / filename).exists(), (
-            f"{filename} should exist but was not found"
-        )
+@pytest.mark.parametrize("file", FILES, ids=lambda f: f.stem)
+def test_guides_leave_colours_to_the_design(file: Path) -> None:
+    assert not re.search(r"#[0-9a-fA-F]{6}\b|\b(?:bg|text)-(?:slate|gray|blue|indigo)-", file.read_text())
 
 
-def test_all_remaining_skills_are_valid_yaml() -> None:
-    yaml_files = list(SKILLS_DIR.glob("*.yaml"))
-    assert len(yaml_files) > 0, "No YAML files found in skills directory"
-    for path in yaml_files:
-        with open(path, encoding="utf-8") as f:
-            data = yaml.safe_load(f)
-        assert isinstance(data, dict), f"{path.name} should parse to a dict"
-        assert "name" in data, f"{path.name} missing 'name' field"
-        assert "description" in data, f"{path.name} missing 'description' field"
-        assert "instructions" in data, f"{path.name} missing 'instructions' field"
+async def _ids(conn: aiosqlite.Connection) -> set[str]:
+    async with conn.execute("SELECT id FROM skills") as cur:
+        return {r[0] async for r in cur}
 
 
-def test_no_react_specific_skills() -> None:
-    assert not (SKILLS_DIR / "shadcn.yaml").exists(), (
-        "shadcn.yaml is React-specific and should not exist"
-    )
-
-
-def test_no_duplicate_design_systems() -> None:
-    # These bring their own design systems and should have been removed
-    for filename in ["bootstrap-5.yaml", "daisyui.yaml", "flowbite.yaml"]:
-        assert not (SKILLS_DIR / filename).exists(), (
-            f"{filename} brings its own design system and should have been removed"
-        )
+async def test_a_restart_keeps_peoples_own_guides(tmp_path: Path) -> None:
+    db = Database(str(tmp_path / "s.db"))
+    await db.initialize()
+    try:
+        await seed.seed_skills(db.conn)
+        for ident in ("my-own", "skill-long-gone"):
+            await db.conn.execute(
+                "INSERT INTO skills (id, name, created_at) VALUES (?, 'x', '2026-01-01')",
+                (ident,),
+            )
+        await db.conn.execute("UPDATE skills SET is_active = 0 WHERE id = 'skill-forms'")
+        await seed.seed_skills(db.conn)
+        ids = await _ids(db.conn)
+        assert "my-own" in ids and "skill-long-gone" not in ids and len(ids) == len(FILES) + 1
+        async with db.conn.execute("SELECT is_active FROM skills WHERE id = 'skill-forms'") as cur:
+            row = await cur.fetchone()
+        assert row is not None and row[0] == 0
+    finally:
+        await db.close()

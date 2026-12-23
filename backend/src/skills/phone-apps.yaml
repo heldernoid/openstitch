@@ -1,0 +1,22 @@
+id: skill-phone-apps
+name: "Phone apps"
+description: "Anything meant for a phone in the hand"
+category: layout
+scope: global
+is_active: true
+sort_order: 13
+instructions: |
+  One hand, one minute, one job for each screen.
+
+  - What people came for fills the top half. What they press sits in the bottom half, where the thumb is.
+  - Three to five places in the bar at the bottom, icon and word, with the current one filled. Screens deeper in have a way back instead.
+  - 16 to 20px at the sides, lines of 56px or more, anything pressable at least 44px.
+  - One strong shape on the first screen: a ring, a large number, a picture that reaches the edges. Not a stack of equal cards.
+  - A sideways row shows part of the next item, so people know there's more.
+  - Sheets from below suit short choices. Whole screens suit work.
+  - Leave the status bar and the home line alone. The frame has them.
+  - Text is 15 to 17px, never under 12px.
+  - Show a real moment in the day: Thursday 07:40, two things done, one to go.
+examples: ""
+parameters: []
+param_values: {}
