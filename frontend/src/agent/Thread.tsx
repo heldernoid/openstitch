@@ -9,6 +9,11 @@ import { attempt, useUi } from '../store/ui'
 import { Icon } from '../ui/Icon'
 import { Modal } from '../ui/Modal'
 
+/** **Bold** is the one mark models use in plain sentences. */
+function Words({ text }: { text: string }): ReactElement {
+  return <p>{text.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t.replace(/`/g, '')))}</p>
+}
+
 type Of<T extends RunEvent['type']> = Extract<RunEvent, { type: T }>
 
 function send(text: string) {
@@ -123,7 +128,7 @@ function Done({ event, live }: { event: Of<'done'>; live: boolean }): ReactEleme
   const dead = event.dead ?? []
   return (
     <>
-      <p>{event.text}</p>
+      <Words text={event.text} />
       {dead.length > 0 && (
         <div className="dead-box">
           <p>
@@ -168,7 +173,7 @@ function Done({ event, live }: { event: Of<'done'>; live: boolean }): ReactEleme
 function Bit({ event, live, open }: { event: RunEvent; live: boolean; open: boolean }): ReactElement | null {
   switch (event.type) {
     case 'said':
-      return <p>{event.text}</p>
+      return <Words text={event.text} />
     case 'design':
       return (
         <>
@@ -217,12 +222,6 @@ function Bit({ event, live, open }: { event: RunEvent; live: boolean; open: bool
           {event.problems.length ? `. ${event.problems.join('. ')}.` : ''}
         </p>
       )
-    case 'not_drawn':
-      return (
-        <p className="bad-text">
-          {event.screen} wasn't drawn. {event.text}
-        </p>
-      )
     case 'renamed':
       return (
         <p>
@@ -248,15 +247,41 @@ function Bit({ event, live, open }: { event: RunEvent; live: boolean; open: bool
 
 const SILENT = new Set<RunEvent['type']>(['model', 'doing', 'ink', 'part', 'drawing', 'finished'])
 
-/** Screens that came one after the other are shown side by side. */
-function grouped(events: RunEvent[]): (RunEvent | Of<'screen'>[])[] {
-  const out: (RunEvent | Of<'screen'>[])[] = []
+/** What somebody answered: their words, or the name of what they picked. */
+function answer(events: RunEvent[], event: Of<'answered'>): string {
+  if (event.text) return event.text
+  const asked = events.slice(0, events.indexOf(event)).reverse().find((e) => e.type === 'question')
+  return (asked?.type === 'question' && event.choice !== null && asked.options[event.choice]?.name) || 'You choose'
+}
+
+function NotDrawn({ events, live }: { events: Of<'not_drawn'>[]; live: boolean }): ReactElement {
+  const names = events.map((e) => e.screen)
+  const listed = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]
+  return (
+    <>
+      <p className="bad-text">
+        {listed} {names.length > 1 ? "weren't" : "wasn't"} drawn. {[...new Set(events.map((e) => e.text))].join(' ')}
+      </p>
+      <div className="asks">
+        <button type="button" className="ask-chip" disabled={live} onClick={() => send(`Draw ${listed}, and stitch ${names.length > 1 ? 'them' : 'it'} to the other screens.`)}>
+          Try again
+        </button>
+      </div>
+    </>
+  )
+}
+
+type Group = Of<'screen'>[] | Of<'not_drawn'>[]
+
+/** Screens that came one after the other are shown side by side, and what went wrong is said once. */
+function grouped(events: RunEvent[]): (RunEvent | Group)[] {
+  const out: (RunEvent | Group)[] = []
   for (const event of events) {
     if (SILENT.has(event.type)) continue
     const last = out[out.length - 1]
-    if (event.type !== 'screen') out.push(event)
-    else if (Array.isArray(last)) last.push(event)
-    else out.push([event])
+    if (event.type !== 'screen' && event.type !== 'not_drawn') out.push(event)
+    else if (Array.isArray(last) && last[0].type === event.type) (last as RunEvent[]).push(event)
+    else out.push([event] as Group)
   }
   return out
 }
@@ -283,11 +308,18 @@ function RunView({ run, latest }: { run: Run; latest: boolean }): ReactElement {
       </div>
       {bits.map((bit, i) => {
         const last = i === bits.length - 1 && latest && run.id !== live
+        if (Array.isArray(bit) && bit[0].type === 'not_drawn') {
+          return (
+            <div className={`bit ${last ? 'last' : ''}`} key={i}>
+              <NotDrawn events={bit as Of<'not_drawn'>[]} live={Boolean(live)} />
+            </div>
+          )
+        }
         if (Array.isArray(bit)) {
           return (
             <div className={`bit ${last ? 'last' : ''}`} key={i}>
               <div className="screens">
-                {bit.map((s, k) => (
+                {(bit as Of<'screen'>[]).map((s, k) => (
                   <div key={`${s.id}-${k}`}>
                     <Shot id={s.id} name={s.screen} shot={s.shot} device={s.device} />
                     <small>{s.screen}</small>
@@ -298,7 +330,7 @@ function RunView({ run, latest }: { run: Run; latest: boolean }): ReactElement {
           )
         }
         const yours = bit.type === 'steer' || bit.type === 'answered'
-        const words = bit.type === 'steer' ? bit.text : bit.type === 'answered' ? bit.text || 'You choose' : ''
+        const words = bit.type === 'steer' ? bit.text : bit.type === 'answered' ? answer(run.events, bit) : ''
         return (
           <div className={`bit ${yours ? 'you' : ''} ${last ? 'last' : ''}`} key={i}>
             {yours ? <p className="words">{words}</p> : <Bit event={bit} live={Boolean(live)} open={asking && i === bits.length - 1} />}

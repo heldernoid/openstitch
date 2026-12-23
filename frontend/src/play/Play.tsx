@@ -39,11 +39,11 @@ export function Play({ start }: { start: string }): ReactElement | null {
   return (
     <div className="play" role="dialog" aria-label={`Using ${project.name}`}>
       <div className="play-bar">
-        <button type="button" className="btn small" onClick={() => play(null)}>
+        <button type="button" className="btn small" aria-label="Back to the canvas" onClick={() => play(null)}>
           <Icon name="back" size={16} />
           Canvas
         </button>
-        <b>{project.name}</b>
+        <b className="hide-small">{project.name}</b>
         <select className="select" aria-label="Go to a screen" value={at} onChange={(e) => tell({ type: 'go', to: e.target.value })}>
           {project.screens
             .filter((s) => !s.take_of)
@@ -53,14 +53,14 @@ export function Play({ start }: { start: string }): ReactElement | null {
         </select>
         <IconButton icon="restart" label="Start over" onClick={() => tell({ type: 'reset', to: start })} />
         <span className="room" />
-        <div className="seg" role="group" aria-label="Size">
+        <div className="seg hide-small" role="group" aria-label="Size">
           {(Object.keys(DEVICES) as Device[]).map((d) => (
             <button type="button" key={d} aria-label={DEVICES[d].label} title={DEVICES[d].label} aria-pressed={device === d} onClick={() => setDevice(d)}>
               <Icon name={d} size={16} />
             </button>
           ))}
         </div>
-        <a className="icon-btn" href={source} target="_blank" rel="noreferrer" aria-label="Open in a new tab" title="Open in a new tab">
+        <a className="icon-btn hide-small" href={source} target="_blank" rel="noreferrer" aria-label="Open in a new tab" title="Open in a new tab">
           <Icon name="open" />
         </a>
         <ExportMenu />

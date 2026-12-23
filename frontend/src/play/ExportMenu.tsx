@@ -30,7 +30,7 @@ export function ExportMenu(): ReactElement | null {
   return (
     <Pop
       button={(props) => (
-        <button type="button" className="btn small" {...props} disabled={packing}>
+        <button type="button" className="btn small" aria-label="Export" {...props} disabled={packing}>
           <Icon name="download" size={16} />
           {packing ? 'Packing' : 'Export'}
         </button>

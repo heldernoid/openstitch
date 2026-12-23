@@ -41,12 +41,13 @@ function Top(): ReactElement {
       <IconButton icon="settings" label="Settings" onClick={() => show('settings', true)} />
       <ThemeButton />
       <span className="line hide-small" />
-      <button type="button" className="btn small bare" aria-pressed={tab !== null} onClick={() => open(tab ? null : 'design')}>
+      <button type="button" className="btn small bare" aria-label="Change it by hand" aria-pressed={tab !== null} onClick={() => open(tab ? null : 'design')}>
+        <Icon name="pen" size={16} />
         By hand
       </button>
       <ExportMenu />
       {from && (
-        <button type="button" className="btn small main" onClick={() => play(selected ? from.name : (project?.first ?? from.name))} disabled={playing !== null}>
+        <button type="button" className="btn small main" aria-label="Use it" onClick={() => play(selected ? from.name : (project?.first ?? from.name))} disabled={playing !== null}>
           <Icon name="play" size={14} />
           Use it
         </button>
@@ -91,6 +92,16 @@ export function Workspace({ id }: { id: string }): ReactElement | null {
         else ui.select(null)
       }
       if (typing || ui.playing) return
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        const { project: now } = useProject.getState()
+        const from = now?.screens.find((x) => x.id === ui.selected && !x.take_of)?.name ?? now?.first
+        if (e.key === 'p' && from) ui.play(from)
+        if (e.key === 'v' && now?.screens.length) ui.setPointing(!ui.pointing)
+        if (e.key === 'g') {
+          e.preventDefault()
+          document.querySelector<HTMLTextAreaElement>('.panel textarea')?.focus()
+        }
+      }
       if (e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey) && !useRuns.getState().live) {
         e.preventDefault()
         void useProject.getState().undo(e.shiftKey)

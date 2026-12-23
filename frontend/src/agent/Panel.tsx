@@ -10,6 +10,7 @@ import { Thread } from './Thread'
 export function Panel(): ReactElement {
   const live = useRuns((s) => s.live)
   const doing = useRuns((s) => s.doing)
+  const drawing = useRuns((s) => Object.keys(s.drawing).join(', '))
   const asking = useRuns((s) => waiting(s.runs.find((r) => r.id === s.live)) !== null)
   const start = useRuns((s) => s.start)
   const say = useRuns((s) => s.say)
@@ -51,7 +52,7 @@ export function Panel(): ReactElement {
                 <path d="M2 6h30" />
               </svg>
             )}
-            <span>{asking ? 'Waiting for you' : doing || 'Working'}</span>
+            <span>{asking ? 'Waiting for you' : drawing ? `Drawing ${drawing}` : doing || 'Working'}</span>
           </div>
         )}
         <Composer
