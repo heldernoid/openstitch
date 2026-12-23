@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 import type { PointedElement } from '../lib/bridge'
+import { firstTheme, wear } from '../theme/themes'
 
 export type Tab = 'element' | 'design' | 'code' | 'history'
-export type Theme = 'light' | 'dark'
 
 interface Toast {
   id: number
@@ -11,7 +11,7 @@ interface Toast {
 }
 
 interface UiState {
-  theme: Theme
+  theme: string
   selected: string | null
   pointing: boolean
   pointed: { screen: string; element: PointedElement } | null
@@ -22,7 +22,7 @@ interface UiState {
   settings: boolean
   library: boolean
   toasts: Toast[]
-  setTheme: (theme: Theme) => void
+  setTheme: (theme: string) => void
   select: (screen: string | null) => void
   setPointing: (on: boolean) => void
   point: (screen: string, element: PointedElement) => void
@@ -37,12 +37,6 @@ interface UiState {
   toast: (text: string, bad?: boolean) => void
   drop: (id: number) => void
   leave: () => void
-}
-
-function firstTheme(): Theme {
-  const kept = localStorage.getItem('openstitch-theme')
-  if (kept === 'light' || kept === 'dark') return kept
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
 let toasts = 0
@@ -60,7 +54,7 @@ export const useUi = create<UiState>((set) => ({
   library: false,
   toasts: [],
   setTheme: (theme) => {
-    localStorage.setItem('openstitch-theme', theme)
+    wear(theme, true)
     set({ theme })
   },
   select: (selected) => set((s) => (s.selected === selected ? s : { selected, pointed: null })),

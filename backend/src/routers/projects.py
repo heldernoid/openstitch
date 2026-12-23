@@ -16,7 +16,7 @@ from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field, ValidationError
 
 from ..agent import app as prototype
-from ..agent import page, photos
+from ..agent import page, photos, starters
 from ..agent.desk import Desk, Screen, now
 from ..agent.kit import collapse, the_kit
 from ..agent.studio import Studio
@@ -97,6 +97,31 @@ async def create_project(body: NewProject, studio: AStudio) -> Json:
     await studio.conn.commit()
     desk = await studio.desks.get(ident)
     assert desk is not None
+    return desk.describe()
+
+
+@router.get("/starters")
+async def list_starters() -> list[Json]:
+    return starters.all_starters()
+
+
+@router.get("/starters/{name}/{number}.jpg")
+async def starter_picture(name: str, number: int) -> FileResponse:
+    path = starters.picture(name, number)
+    if path is None:
+        raise HTTPException(404, "No such picture")
+    return FileResponse(path)
+
+
+@router.post("/starters/{name}", status_code=201)
+async def open_starter(name: str, studio: AStudio) -> Json:
+    starter = next((s for s in starters.all_starters() if s["id"] == name), None)
+    if starter is None:
+        raise HTTPException(404, "There's no such starter")
+    made = await create_project(NewProject(name=starter["name"], device=starter["device"]), studio)
+    desk = await studio.desks.get(made["id"])
+    assert desk is not None
+    await starters.begin(desk, name)
     return desk.describe()
 
 

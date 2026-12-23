@@ -48,6 +48,20 @@ In `recipes.yaml`: which screens a kind of product needs, and which blocks go on
 
 In `photos.yaml`. Only CC0 or public domain, with its author, licence and page. The first words say what it's a photo of. No photos where a person could mind being in an advert.
 
+### A theme for the app
+
+One line in `frontend/src/theme/themes.ts`: a tint, a colour for the main buttons and four colours of silk. Everything else is worked out. Buttons are never red or blue, because red is the person and blue is the agent. The tests measure contrast.
+
+### A finished project to start from
+
+Make it in the app until nothing on it is dead, then keep it:
+
+```bash
+cd backend && uv run python -m src.agent.starters <project id> <folder-name> "What it is, in one line" <place in the row>
+```
+
+It goes to `assets/kit/starters`. The tests open it and press everything. Only photos anyone may use, and no real people or businesses.
+
 ### A guide
 
 A YAML file in [`backend/src/skills`](./backend/src/skills). `description` says when the agent should read it, `instructions` what it should know. Write about judgement ("People scan down one column and then across one row. Help both"), not about HTML.

@@ -8,13 +8,14 @@ import * as api from '../lib/api'
 import { useProject } from '../store/project'
 import { useRuns } from '../store/run'
 import { attempt, useUi } from '../store/ui'
+import { themeOf } from '../theme/themes'
 
 export function CodeTab(): ReactElement {
   const project = useProject((s) => s.project)
   const editCode = useProject((s) => s.editCode)
   const refresh = useProject((s) => s.refresh)
   const selected = useUi((s) => s.selected)
-  const theme = useUi((s) => s.theme)
+  const dark = useUi((s) => themeOf(s.theme)?.dark)
   const live = useRuns((s) => s.live !== null)
   const [file, setFile] = useState(selected ?? project?.screens[0]?.id ?? '')
   const [dirty, setDirty] = useState(false)
@@ -56,7 +57,7 @@ export function CodeTab(): ReactElement {
               return true
             },
           }),
-          ...(theme === 'dark' ? [oneDark] : []),
+          ...(dark ? [oneDark] : []),
         ],
       })
     }
@@ -64,7 +65,7 @@ export function CodeTab(): ReactElement {
     return () => {
       gone = true
     }
-  }, [id, file, part, version, theme])
+  }, [id, file, part, version, dark])
   useEffect(() => () => editor.current?.destroy(), [])
 
   async function save() {

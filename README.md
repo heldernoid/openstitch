@@ -23,7 +23,8 @@ It works with strong cloud models, and with small ones on your own computer.
 - **Says what it guessed**, with other choices one click away
 - **Lets you do anything by hand.** Point at a part and change its words, size, colour, photo or where it leads. Change a colour or a font and every screen follows, without a model
 - **Undoes everything**, yours and the agent's, step by step
-- **Starts from words, a picture or a sketch**
+- **Starts from words, a picture, a sketch, or something finished.** Four working projects open as your own copy, without a model
+- **Looks the way you like.** Sixteen themes for the app itself, eight light and eight dark
 - **Stops at your limit.** It asks before spending more than you allow
 
 | | |
@@ -50,7 +51,7 @@ cp .env.example .env     # keys are optional, you can add them in Settings
 make up
 ```
 
-Open <http://localhost:3000> and say what it should do.
+Open <http://localhost:3000> and say what you want to make. No model yet? Open one of the finished projects there and try it.
 
 > **Keep it private.** OpenStitch has no sign-in. Use it on your own computer or network, and don't put ports 3000 or 7001 on the internet.
 
@@ -124,7 +125,7 @@ How it all fits together is in [`.claude/CLAUDE.md`](./.claude/CLAUDE.md), for p
 
 ## Thanks
 
-[Google Stitch](https://stitch.withgoogle.com), [screenshot-to-code](https://github.com/abi/screenshot-to-code) and [draw-a-ui](https://github.com/sawyerhood/draw-a-ui) for the idea. [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) for the brand references. [Material Symbols](https://fonts.google.com/icons) (Apache 2.0), [IBM Plex](https://www.ibm.com/plex/) (OFL) and the photographers on [Wikimedia Commons](https://commons.wikimedia.org), named in [`photos.yaml`](./assets/kit/photos.yaml).
+[Google Stitch](https://stitch.withgoogle.com), [screenshot-to-code](https://github.com/abi/screenshot-to-code) and [draw-a-ui](https://github.com/sawyerhood/draw-a-ui) for the idea. [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) for the brand references. [Material Symbols](https://fonts.google.com/icons) (Apache 2.0), [IBM Plex](https://www.ibm.com/plex/) (OFL), [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (OFL) and the photographers on [Wikimedia Commons](https://commons.wikimedia.org), named in [`photos.yaml`](./assets/kit/photos.yaml).
 
 ## License
 

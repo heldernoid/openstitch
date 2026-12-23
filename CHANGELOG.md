@@ -10,7 +10,8 @@ OpenStitch is now a design agent. You say what an app should do, and you get som
 - **You stay in charge.** Say something while it works, stop it, or change anything by hand: point at an element, drag screens, sketch, edit the code, change colours and fonts without a model. Every change is signed and can be undone
 - **Use it, then export it.** Play the screens as one app, then take it with you as a single HTML file that works offline, or as separate files
 - **A library that helps small models.** 86 blocks, 36 looks, 35 recipes, about 700 photos, drawings, patterns, charts and maps, all in `assets/kit`. A 4B model on a laptop can make a working shop
-- **A new interface**, light and dark, for large and small windows
+- **A new interface**, for large and small windows, with sixteen themes to choose from
+- **Finished projects to start from.** A cloth shop, a kayak guide, a library and a guest house open as your own copy, without a model
 - **A spending limit.** The agent asks before going over it
 - **Your rules and guides**, which it keeps to in every project
 

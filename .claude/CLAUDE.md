@@ -53,19 +53,21 @@ backend/src/agent/
   stitch, press.js, use.js says what a control does, finds dead ones, uses the app like a person
   app         all screens as one app, and the export
   web         the only way out to Tailwind, fonts, icons and photos. An allow-list, with a cache
+  starters    finished projects that open as your own copy, from assets/kit/starters
   photos      finds a photo: our shelf first, then Wikimedia Commons
   llm, catalogue           one way to talk to every provider, and what each model can do
 backend/src/routers/       thin: they read a request and call the agent package
 backend/src/skills/        guides the agent reads when the work calls for them
-assets/kit/                blocks, looks, recipes, photos, drawings, alive.js. See CONTRIBUTING.md
+assets/kit/                blocks, looks, recipes, starters, photos, drawings, alive.js. See CONTRIBUTING.md
 
 frontend/src/
   home/ agent/ canvas/ drawer/ play/ settings/ library/     one folder per place in the app
+  theme/           the app's themes, and the silk on the front page (a shader)
   lib/api.ts       every request and every run event, typed
   lib/bridge.ts    the script inside a drawn screen, for pointing and measuring
   lib/edit.ts      changes by hand, on the stored HTML
   store/           project (what's on the desk), run (what's happening), ui (what's open), library
-  index.css        all styles and the colour tokens
+  index.css        all styles. The colours in them come from theme/themes.ts
 ```
 
 ## Things you'd trip over
@@ -81,6 +83,7 @@ frontend/src/
 **Running model output**
 - It runs, so it never runs as us: only in frames with `sandbox="allow-scripts"` and no `allow-same-origin`, and `/app` is sent with a CSP sandbox. Don't loosen this.
 - The agent's browser only reaches what `web.py` allows.
+- A drawn script can loop for good. Everything `eyes.py` asks of a page has a time limit, so give one to anything you add.
 
 **Runs**
 - An event has a `type` and a flat shape. Adding or changing one means `runs.py` or whoever tells it, `lib/api.ts`, and `agent/Thread.tsx`, in the same change.
@@ -96,7 +99,7 @@ frontend/src/
 
 ## Rules for code
 
-- **Colours come from CSS variables**, and styles live in `index.css` as classes. Inline styles are only for values that come from data. Red thread (`--you`) is the person, blue thread (`--agent`) is the agent, everywhere.
+- **Colours come from CSS variables**, which `theme/themes.ts` works out for every theme, and styles live in `index.css` as classes. Inline styles are only for values that come from data. Red thread (`--you`) is the person, blue thread (`--agent`) is the agent, everywhere.
 - **No `any`**, no `as any`. `mypy --strict`.
 - **Zustand with selectors**: `useProject((s) => s.project)`. No state passed down through many levels.
 - **No `useEffect` where an event handler or a derived value does.**
@@ -114,7 +117,7 @@ make up          # the real thing, in Docker. The frontend has no hot reload the
 
 Tests that talk to a model use fakes (`backend/tests/conftest.py`). `tests/test_app.py` uses a real browser and needs `uv run playwright install chromium` once. `tests/test_kit.py` checks every block in every look, and the contrast of every look, so run it after touching `assets/kit`.
 
-Then look at it: open the app, light and dark, and use what you changed.
+Then look at it: open the app, in a light and a dark theme, and use what you changed.
 
 ## Commits and pull requests
 

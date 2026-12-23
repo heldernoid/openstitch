@@ -6,12 +6,15 @@ import type { Device, ProjectCard } from '../lib/api'
 import { ago, count, DEVICES } from '../lib/words'
 import { useLibrary } from '../store/library'
 import { attempt, useUi } from '../store/ui'
+import { Silk } from '../theme/Silk'
+import { ThemePicker } from '../theme/ThemePicker'
+import { THEMES, themeOf } from '../theme/themes'
 import { Thread } from '../ui/Cloth'
 import { Icon, IconButton } from '../ui/Icon'
 import { Logo } from '../ui/Logo'
 import { Pop } from '../ui/Pop'
-import { ThemeButton } from '../ui/ThemeButton'
 import { LookPicker } from './LookPicker'
+import { Starters } from './Starters'
 
 const EXAMPLES: { name: string; device: Device; prompt: string }[] = [
   { name: 'A savings group', device: 'phone', prompt: 'An app for a savings group of twelve friends. Each month everyone puts in the same amount and one person takes the pot. Show whose turn it is, who has paid, and remind the others.' },
@@ -41,6 +44,7 @@ export function Home(): ReactElement {
   const [look, setLook] = useState('')
   const [directions, setDirections] = useState(true)
   const show = useUi((s) => s.show)
+  const theme = useUi((s) => s.theme)
   const models = useLibrary((s) => s.models)
 
   const load = useCallback(async () => setProjects((await attempt(api.projects.list())) ?? []), [])
@@ -57,23 +61,22 @@ export function Home(): ReactElement {
 
   return (
     <div className="home">
-      <div className="cloth-wrap">
+      <div className="hero">
+        <Silk theme={themeOf(theme) ?? THEMES[0]} />
         <header className="home-top">
           <Logo />
-          <div className="home-tools">
-            <button type="button" className="btn" onClick={() => show('library', true)}>
-              <Icon name="library" />
-              Library
-            </button>
-            <IconButton icon="settings" label="Settings" onClick={() => show('settings', true)} />
-            <ThemeButton />
-          </div>
+          <button type="button" className="btn" onClick={() => show('library', true)}>
+            <Icon name="library" />
+            Library
+          </button>
+          <IconButton icon="settings" label="Settings" onClick={() => show('settings', true)} />
+          <ThemePicker />
         </header>
-        <div className="patch-wrap">
-          <main className="patch stitched">
-            <Thread radius={13} />
-            <h1>What should it do?</h1>
-            <p className="sub">Describe an app or a site. The agent designs it, stitches the screens together and tries every button. You get something you can use.</p>
+        <main className="hello">
+          <h1>What do you want to make?</h1>
+          <p>Describe an app or a site. You get screens that work together, ready to use and to share.</p>
+          <div className="patch stitched">
+            <Thread radius={18} />
             {models && !models.chosen && (
               <p className="dead-box">
                 There's no model to design with yet.{' '}
@@ -86,7 +89,7 @@ export function Home(): ReactElement {
               value={prompt}
               onChange={setPrompt}
               autoFocus
-              label="What should it do?"
+              label="What do you want to make?"
               placeholder="An app where neighbours lend each other tools, with a calendar of who has what…"
               send="Design it"
               onSend={(text, pictures) => startProject({ prompt: text, pictures, device, look, directions: directions && !look, model: models?.chosen ?? '' })}
@@ -110,13 +113,8 @@ export function Home(): ReactElement {
                 </div>
               }
             />
-          </main>
-        </div>
-      </div>
-      <div className="home-body">
-        <section>
-          <h2>Try one of these</h2>
-          <div className="examples">
+          </div>
+          <div className="ideas">
             {EXAMPLES.map((e) => (
               <button
                 type="button"
@@ -124,53 +122,57 @@ export function Home(): ReactElement {
                 onClick={() => {
                   setPrompt(e.prompt)
                   setDevice(e.device)
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
               >
                 {e.name}
               </button>
             ))}
           </div>
-        </section>
-        <section>
-          <h2>Your projects</h2>
-          {projects?.length === 0 && <p className="none-yet">Nothing here yet. The first one starts in the box above.</p>}
-          <div className="cards">
-            {projects?.map((p) => (
-              <article className="card" key={p.id}>
-                <a className="card-face" href={`#/p/${p.id}`} aria-label={`Open ${p.name}`} style={p.colors ? { background: p.colors['surface-alt'] ?? p.colors.surface } : undefined}>
-                  {p.shots.slice(0, p.shots[0]?.device === 'phone' ? 3 : 1).map((s) => (
-                    <img key={s.src} className={s.device} src={s.src.startsWith('/') ? api.url(s.src) : s.src} alt="" loading="lazy" />
-                  ))}
-                  {!p.shots.length && <span className="none">{p.running ? 'Being drawn' : 'Nothing drawn yet'}</span>}
-                </a>
-                <div className="card-row">
-                  <div>
-                    <b>{p.name}</b>
-                    <small>
-                      {p.running ? 'The agent is working' : `${count(p.screens, 'screen')} · ${ago(p.updated_at)}`}
-                    </small>
+        </main>
+      </div>
+      <div className="home-body">
+        {projects && projects.length === 0 && <Starters />}
+        {projects && projects.length > 0 && (
+          <section>
+            <h2>Your projects</h2>
+            <div className="cards">
+              {projects.map((p) => (
+                <article className="card" key={p.id}>
+                  <a className="card-face" href={`#/p/${p.id}`} aria-label={`Open ${p.name}`} style={p.colors ? { background: p.colors['surface-alt'] ?? p.colors.surface } : undefined}>
+                    {p.shots.slice(0, p.shots[0]?.device === 'phone' ? 3 : 1).map((s) => (
+                      <img key={s.src} className={s.device} src={s.src.startsWith('/') ? api.url(s.src) : s.src} alt="" loading="lazy" />
+                    ))}
+                    {!p.shots.length && <span className="none">{p.running ? 'Being drawn' : 'Nothing drawn yet'}</span>}
+                  </a>
+                  <div className="card-row">
+                    <div>
+                      <b>{p.name}</b>
+                      <small>
+                        {p.running ? 'The agent is working' : `${count(p.screens, 'screen')} · ${ago(p.updated_at)}`}
+                      </small>
+                    </div>
+                    <Pop button={(props) => <IconButton icon="dots" label={`More for ${p.name}`} {...props} />}>
+                      {(close) => (
+                        <button
+                          type="button"
+                          className="menu-item bad-text"
+                          onClick={() => {
+                            close()
+                            void remove(p)
+                          }}
+                        >
+                          <Icon name="trash" />
+                          Delete
+                        </button>
+                      )}
+                    </Pop>
                   </div>
-                  <Pop button={(props) => <IconButton icon="dots" label={`More for ${p.name}`} {...props} />}>
-                    {(close) => (
-                      <button
-                        type="button"
-                        className="menu-item bad-text"
-                        onClick={() => {
-                          close()
-                          void remove(p)
-                        }}
-                      >
-                        <Icon name="trash" />
-                        Delete
-                      </button>
-                    )}
-                  </Pop>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+        {projects && projects.length > 0 && <Starters />}
       </div>
     </div>
   )

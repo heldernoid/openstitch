@@ -11,7 +11,7 @@ import { useRuns } from './store/run'
 import { useUi } from './store/ui'
 import { Mark } from './ui/Cloth'
 import { Icon, IconButton } from './ui/Icon'
-import { ThemeButton } from './ui/ThemeButton'
+import { ThemePicker } from './theme/ThemePicker'
 
 function Top(): ReactElement {
   const project = useProject((s) => s.project)
@@ -39,7 +39,7 @@ function Top(): ReactElement {
       <span className="room" />
       <IconButton icon="library" className="hide-small" label="Library" onClick={() => show('library', true)} />
       <IconButton icon="settings" label="Settings" onClick={() => show('settings', true)} />
-      <ThemeButton />
+      <ThemePicker />
       <span className="line hide-small" />
       <button type="button" className="btn small bare" aria-label="Change it by hand" aria-pressed={tab !== null} onClick={() => open(tab ? null : 'design')}>
         <Icon name="pen" size={16} />

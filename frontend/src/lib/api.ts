@@ -66,6 +66,17 @@ export interface ProjectCard {
   running: boolean
 }
 
+/** A finished project to open as your own. */
+export interface Starter {
+  id: string
+  name: string
+  about: string
+  device: Device
+  colors: Record<string, string>
+  screens: number
+  shots: string[]
+}
+
 export interface Change {
   id: number
   author: Author
@@ -279,6 +290,11 @@ export function socketUrl(path: string): string {
   if (WS) return `${WS}${path}`
   if (BASE) return `${BASE.replace(/^http/, 'ws')}${path}`
   return `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${path}`
+}
+
+export const starters = {
+  list: () => get<Starter[]>('/api/starters'),
+  open: (id: string) => post<Project>(`/api/starters/${id}`, {}),
 }
 
 export const projects = {
