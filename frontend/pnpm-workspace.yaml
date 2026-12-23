@@ -1,0 +1,6 @@
+# A version has to be public for a week before we take it. In minutes.
+minimumReleaseAge: 10080
+
+# esbuild brings its program along as a package, so its install script isn't needed.
+allowBuilds:
+  esbuild: false
