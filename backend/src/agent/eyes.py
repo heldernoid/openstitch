@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import asyncio
 import io
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+import re
+from collections.abc import AsyncIterator, Awaitable
+from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 import structlog
 from PIL import Image
-from playwright.async_api import Browser, Page, Playwright, Route, async_playwright
+from playwright.async_api import Browser, BrowserContext, Page, Playwright, Route, async_playwright
+from playwright.async_api import TimeoutError as PlaywrightTimeout
 
 from .page import DEVICES
 from .web import web
@@ -76,6 +78,29 @@ class Look:
         return out
 
 
+# Everything asked of a page has an end. A drawn script can loop for good, and then the page never answers.
+_LOADING, _STEP, _PRESSING, _CLOSING = 45, 15, 20, 10
+_SCREEN_SCRIPT = re.compile(r"<script\b[^>]*type=[\"']screen[\"'][^>]*>.*?</script>", re.DOTALL | re.IGNORECASE)
+_STUCK = (
+    "never finishes, so the page stops answering. Often it watches for changes with a MutationObserver "
+    "and changes what it watches. Change only what is different, or stop watching while changing"
+)
+
+
+T = TypeVar("T")
+
+
+class Stuck(Exception):
+    """The page stopped answering."""
+
+
+async def _within(seconds: float, asked: Awaitable[T]) -> T:
+    try:
+        return await asyncio.wait_for(asked, seconds)
+    except (TimeoutError, PlaywrightTimeout) as exc:
+        raise Stuck from exc
+
+
 class Eyes:
     """One browser for the whole app, opened the first time somebody looks."""
 
@@ -130,6 +155,19 @@ class Eyes:
 
     async def look(self, html: str, device: str = "desktop") -> Look | None:
         """The page as a person would see it, or None when there's no browser here."""
+        try:
+            return await self._look(html, device)
+        except Stuck:
+            still = _SCREEN_SCRIPT.sub("", html)
+            if still == html:
+                raise
+            logger.warning("eyes.stuck", at="look")
+            look = await self._look(still, device)
+            if look:
+                look.problems.insert(0, Problem("script", f"The screen's own script {_STUCK}."))
+            return look
+
+    async def _look(self, html: str, device: str) -> Look | None:
         browser = await self._open()
         if browser is None:
             return None
@@ -147,9 +185,9 @@ class Eyes:
                 page.on("pageerror", lambda e: errors.append(str(e).splitlines()[0][:160]))
                 await context.route("**/*", self._gate)
                 await self._load(page, html)
-                seen = await page.evaluate(_LOOK_JS)
+                seen = await _within(_STEP * 2, page.evaluate(_LOOK_JS))
                 full = min(max(int(seen["height"]), height), _TALLEST)
-                await page.evaluate(_SETTLE)
+                await _within(_STEP, page.evaluate(_SETTLE))
                 picture = await page.screenshot(
                     type="jpeg",
                     quality=82,
@@ -158,7 +196,7 @@ class Eyes:
                     clip={"x": 0, "y": 0, "width": width, "height": full},
                 )
             finally:
-                await context.close()
+                await self._shut(context)
         problems = [Problem(**p) for p in seen["problems"]]
         problems += [Problem("script", f"A script on the page failed: {e}") for e in errors[:3]]
         if seen["words"] < 20:
@@ -187,7 +225,7 @@ class Eyes:
                 await self._load(page, html)
                 yield page
             finally:
-                await context.close()
+                await self._shut(context)
 
     async def styles(self, html: str) -> str:
         """The CSS Tailwind made for a page, so the page can do without Tailwind."""
@@ -205,25 +243,55 @@ class Eyes:
         async with self._app(html, device) as page:
             if page is None:
                 return None
-            return list(await page.evaluate(_PRESS_JS))
+            at = [""]
+            page.on("console", lambda m: at.append(m.text[4:]) if m.text.startswith("at: ") else None)
+            pressing = asyncio.ensure_future(page.evaluate(_PRESS_JS))
+            been = 0
+            # As long as it needs, while it keeps getting to the next screen.
+            while not (await asyncio.wait([pressing], timeout=_PRESSING))[0]:
+                if len(at) == been:
+                    pressing.cancel()
+                    logger.warning("eyes.stuck", at=at[-1])
+                    return [{"screen": at[-1], "label": "A script", "why": _STUCK, "html": "", "footer": False}]
+                been = len(at)
+            return list(pressing.result())
 
     async def use(self, html: str, steps: list[dict[str, Any]], device: str) -> dict[str, Any] | None:
         async with self._app(html, device) as page:
             if page is None:
                 return None
             told: list[str] = []
+            at = ""
             for step in steps[:12]:
-                told.append(str(await page.evaluate(_USE_JS, step)))
-            errors = await page.evaluate("() => window.openstitch.errors")
-            picture = await page.screenshot(type="jpeg", quality=80, animations="disabled")
+                try:
+                    at = str(await _within(_STEP, page.evaluate("() => openstitch.at")))
+                    told.append(str(await _within(_STEP, page.evaluate(_USE_JS, step))))
+                except Stuck:
+                    logger.warning("eyes.stuck", at=at)
+                    did = next((f"“{step[k]}”" for k in ("press", "go", "type") if step.get(k)), "that")
+                    told.append(f"The app stopped answering at {did}, on {at} or the screen it leads to.")
+                    return {"told": told, "errors": [f"A script there {_STUCK}."], "at": at, "picture": b""}
             return {
                 "told": told,
-                "errors": errors,
-                "at": await page.evaluate("() => openstitch.at"),
-                "picture": picture,
+                "errors": await _within(_STEP, page.evaluate("() => window.openstitch.errors")),
+                "at": await _within(_STEP, page.evaluate("() => openstitch.at")),
+                "picture": await page.screenshot(type="jpeg", quality=80, animations="disabled"),
             }
 
+    async def _shut(self, context: BrowserContext) -> None:
+        try:
+            await asyncio.wait_for(context.close(), _CLOSING)
+        except Exception:
+            # It wouldn't even close. A new browser is opened the next time.
+            browser, self._browser = self._browser, None
+            if browser:
+                with suppress(Exception):
+                    await asyncio.wait_for(browser.close(), _CLOSING)
+
     async def _load(self, page: Page, html: str) -> None:
+        await _within(_LOADING, self._fill(page, html))
+
+    async def _fill(self, page: Page, html: str) -> None:
         await page.set_content(html, wait_until="domcontentloaded", timeout=20000)
         try:
             await page.wait_for_load_state("networkidle", timeout=7000)

@@ -594,7 +594,7 @@ class Director:
             return Result("There's no browser here to try it in.")
         await self.run.tell("tried", steps=got["told"])
         said = "\n".join([*got["told"], *(f"A script failed. {e}" for e in got["errors"]), f"It ended on {got['at']}."])
-        return Result(said, [got["picture"]] if self.h.model.sees else [], "try")
+        return Result(said, [got["picture"]] if self.h.model.sees and got["picture"] else [], "try")
 
     def _need(self, name: Any) -> Screen:
         screen = self.desk.find(str(name))

@@ -87,7 +87,7 @@ it larger.
 Write the first state as it looks to begin with: real items in the lists, the first tab open, the rest with hidden.
 Kit blocks have all this in them already. For what these can't do, one <script> at the end of the body gets root (this \
 screen) and app (app.go("Trips"), app.say("Saved"), app.items("bag"), app.add("bag", {…}), app.onList("bag", fn)). The \
-screen must look finished without it."""
+screen must look finished without it, and it must never change what it watches with a MutationObserver: that never ends."""
 
 KIT = """\
 # The kit

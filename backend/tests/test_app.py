@@ -177,10 +177,49 @@ async def test_what_does_nothing_is_found(desk: Desk, browser: Eyes) -> None:
         '<button data-goto="">Empty</button><button data-add="nothing">Hidden list</button>',
         Good=f'<p>x</p><button id="s">Scripted</button><button onclick="hi()">Old way</button><a data-goto="home">Home</a>{script}',
         Bad="<p>x</p><script>oops()</script>",
+        Form='<form id="f"><input required aria-label="Name"><button>Send it</button></form><button id="down">Lower</button>'
+        "<script>root.querySelector('#f').onsubmit = (e) => { e.preventDefault(); app.say('Sent') };"
+        "root.querySelector('#down').onclick = () => root.querySelector('#f').scrollIntoView({behavior: 'smooth'})</script>",
     )
     dead = {d["label"]: d["why"] for d in await prototype.check(desk) or []}
     assert set(dead) == {"Lost", "Dead", "Gone", "Empty", "Hidden list", "A script"}
     assert "Nowhere" in dead["Lost"] and dead["Dead"] == "does nothing"
+
+
+_ENDLESS = "new MutationObserver(() => { root.querySelector('#n').textContent = 'x' }).observe(root, {childList: true, subtree: true})"
+
+
+async def test_a_script_that_never_ends_is_named_not_waited_for(
+    desk: Desk, browser: Eyes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for limit in ("_STEP", "_PRESSING"):
+        monkeypatch.setattr(f"src.agent.eyes.{limit}", 3)
+    script = f"<script>{_ENDLESS}; root.querySelector('#go').onclick = () => root.querySelector('#n').textContent = 'y'</script>"
+    await fill(
+        desk, Home='<a data-goto="Cloth">Cloth</a>', Cloth=f'<p id="n">1</p><button id="go">More</button>{script}'
+    )
+    used = await prototype.use(desk, [{"press": "Cloth"}, {"press": "More"}, {"press": "Never reached"}])
+    assert used and len(used["told"]) == 2 and "stopped answering at “More”, on Cloth" in used["told"][1]
+    assert "MutationObserver" in used["errors"][0]
+    [dead] = await prototype.check(desk) or []
+    assert dead["screen"] == "Cloth" and "never finishes" in dead["why"]
+    # And the browser is fine for whoever comes next.
+    await fill(desk, Cloth="<p>x</p>")
+    assert await prototype.check(desk) == []
+
+
+async def test_a_screen_that_hangs_at_once_is_still_seen(browser: Eyes, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("src.agent.eyes._LOADING", 4)
+    words = "word " * 30
+    look = await browser.look(
+        f'<body><p>{words}</p><script type="screen"></script><script type="screen">x</script></body>'
+    )
+    assert look and not look.problems
+    look = await browser.look(
+        f"<body><p>{words}</p><script>for (const s of document.querySelectorAll('[type=screen]')) eval(s.text)</script>"
+        '<script type="screen">for (;;) {}</script><script>eval(document.querySelector("[type=screen]")?.text || "")</script></body>'
+    )
+    assert look and look.picture and "never finishes" in look.problems[0].text
 
 
 async def test_every_block_works_by_itself(desk: Desk, browser: Eyes) -> None:

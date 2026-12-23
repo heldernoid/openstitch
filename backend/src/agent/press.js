@@ -10,7 +10,18 @@ async () => {
     return (e.getAttribute('aria-label') || words || e.querySelector('.icon')?.textContent.trim() || e.getAttribute('title') || e.tagName.toLowerCase()).slice(0, 60)
   }
   const pause = (ms) => new Promise((done) => setTimeout(done, ms))
+  // Moving the page and pointing at an empty field are answers too, though nothing on the page changes.
+  let answered = false
+  for (const move of ['scrollIntoView', 'scrollTo', 'scrollBy', 'focus']) {
+    for (const on of [Element.prototype, HTMLElement.prototype, window]) {
+      const own = Object.getOwnPropertyDescriptor(on, move)?.value
+      if (own) on[move] = function (...how) { answered = true; return own.apply(this, how) }
+    }
+  }
+  document.addEventListener('invalid', () => (answered = true), true)
   for (const name of app.screens) {
+    // Said before anything runs, so it's known where the page was if a script there never ends.
+    console.debug(`at: ${name}`)
     app.api.go(name)
     await pause(30)
     const root = document.querySelector('#app > .screen')
@@ -19,17 +30,20 @@ async () => {
     for (const e of controls) {
       let why = app.dead(e)
       if (!why) continue
+      // Greyed out for now, by a script that knows when it makes sense.
+      if (scripted && e.disabled) continue
       if (scripted && why === 'does nothing') {
         // Perhaps the screen's own script does something. The only way to know is to press it.
         let changed = false
         const watch = new MutationObserver(() => (changed = true))
         watch.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true })
         const at = app.at
+        answered = false
         e.click()
         await pause(60)
         watch.disconnect()
         if (app.at !== at) app.api.go(name)
-        if (changed || app.at !== at) continue
+        if (changed || answered || app.at !== at) continue
       }
       out.push({ screen: name, label: label(e), why, html: e.outerHTML.slice(0, 300), footer: Boolean(e.closest('footer')) })
     }
