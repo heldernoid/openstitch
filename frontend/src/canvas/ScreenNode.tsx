@@ -78,6 +78,7 @@ export const ScreenNode = memo(function ScreenNode({ id, data }: NodeProps<Sheet
         )}
       </div>
       <div className="sheet" style={{ width: size.width * SCALE, height: height * SCALE }}>
+        {screen?.shot && !inked && <img src={shotUrl(screen.shot)} alt={alive ? '' : screen.name} width={size.width * SCALE} draggable={false} />}
         {inked ? (
           <Frame code={`<!DOCTYPE html><html>${head}<body></body></html>`} body={drawing.code} device={data.device} height={height} mode="still" title={`${data.name}, being drawn`} onMessage={hear} />
         ) : alive && screen ? (
@@ -90,9 +91,7 @@ export const ScreenNode = memo(function ScreenNode({ id, data }: NodeProps<Sheet
             title={screen.name}
             onMessage={hear}
           />
-        ) : screen?.shot ? (
-          <img src={shotUrl(screen.shot)} alt={screen.name} width={size.width * SCALE} draggable={false} />
-        ) : (
+        ) : screen?.shot ? null : (
           <div className="waiting-sheet">{drawing ? 'Starting' : 'Next in line'}</div>
         )}
         {(!pointing || !ours) && <div className="cover" />}
