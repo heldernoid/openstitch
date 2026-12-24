@@ -16,12 +16,12 @@
     "@xyflow/react": "12.10.2",
     "codemirror": "6.0.2",
     "react": "18.3.1",
-    "react-dom": "18.3.1",
+    "react-dom": "19.3.1",
     "zustand": "4.5.7"
   },
   "devDependencies": {
     "@types/react": "18.3.28",
-    "@types/react-dom": "18.3.7",
+    "@types/react-dom": "19.3.0",
     "@typescript-eslint/eslint-plugin": "8.76.0",
     "@typescript-eslint/parser": "8.76.0",
     "@vitejs/plugin-react": "6.3.1",
