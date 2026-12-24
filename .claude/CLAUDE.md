@@ -104,7 +104,7 @@ frontend/src/
 
 - **Colours come from CSS variables**, which `theme/themes.ts` works out for every theme, and styles live in `index.css` as classes. Inline styles are only for values that come from data. Red thread (`--you`) is the person, blue thread (`--agent`) is the agent, everywhere.
 - **No `any`**, no `as any`. `mypy --strict`.
-- **Zustand with selectors**: `useProject((s) => s.project)`. No state passed down through many levels.
+- **Zustand with selectors**: `useProject((s) => s.project)`. No state passed down through many levels. A selector never makes a new list or object (`?? []`), or the page renders without end.
 - **No `useEffect` where an event handler or a derived value does.**
 - **Comments say why**, or what isn't obvious. No banners, no docstrings that repeat the name, no `console.log`.
 - **Every control has a name** a screen reader can say, works with the keyboard, and is at least 28 px on desktop.

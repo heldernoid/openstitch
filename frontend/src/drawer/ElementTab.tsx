@@ -39,9 +39,12 @@ function Inks({ label, names, prefix, now, onPick }: { label: string; names: str
   )
 }
 
+// One list, not a new one each time, or the store thinks something changed and never rests.
+const NONE: Screen[] = []
+
 /** What pressing it does. Reads and writes the same data-… the agent uses. */
 function Does({ screen, element }: { screen: Screen; element: PointedElement }): ReactElement {
-  const screens = useProject((s) => s.project?.screens ?? [])
+  const screens = useProject((s) => s.project?.screens ?? NONE)
   const edit = useProject((s) => s.editElement)
   const told = new DOMParser().parseFromString(element.html, 'text/html').body.firstElementChild
   const now = element.goto !== null ? `goto:${element.goto}` : told?.hasAttribute('data-say') ? 'say' : told?.hasAttribute('data-press') ? 'press' : told?.hasAttribute('data-add') ? 'add' : told?.hasAttribute('data-open') ? 'open' : ''
