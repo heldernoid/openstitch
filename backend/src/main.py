@@ -45,7 +45,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logger.info("app.stopped")
 
 
-app = FastAPI(title="OpenStitch API", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="OpenStitch API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

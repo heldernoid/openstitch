@@ -10,7 +10,7 @@ A design agent that runs on somebody's own computer. They say what an app should
 |---|---|
 | Frontend | React 18, TypeScript, Vite, Zustand, @xyflow/react, CodeMirror 6, plain CSS |
 | Backend | FastAPI, Python 3.11+, SQLite (aiosqlite), Playwright |
-| Models | Ollama and OpenRouter (tested), OpenAI, Anthropic, Gemini |
+| Models | Ollama, llama.cpp and OpenRouter (tested), other servers that speak like OpenAI, OpenAI, Anthropic, Gemini |
 
 ## Ideas that hold it together
 
@@ -56,6 +56,7 @@ backend/src/agent/
   starters    finished projects that open as your own copy, from assets/kit/starters
   photos      finds a photo: our shelf first, then Wikimedia Commons
   llm, catalogue           one way to talk to every provider, and what each model can do
+  servers                  people's own model servers: found by address, kept in the settings
 backend/src/routers/       thin: they read a request and call the agent package
 backend/src/skills/        guides the agent reads when the work calls for them
 assets/kit/                blocks, looks, recipes, starters, photos, drawings, alive.js. See CONTRIBUTING.md
@@ -75,7 +76,7 @@ frontend/src/
 **Screens**
 - A stored screen is a complete HTML file, but its `<head>` is ours and is written again from the design whenever it's saved. Never edit the head of a stored screen.
 - Shared parts (nav, footer) sit between `<!--part:nav-->` and `<!--/part:nav-->`. Changing one in any screen changes it in all of them.
-- Kit pieces are stored expanded, and shown to models and in the code tab in their short form (`desk.short`).
+- Kit pieces are stored expanded, and shown to models and in the code tab in their short form (`kit.collapse`).
 - A screen from before the agent has another `framework` than `html_tailwind`. `lib/legacy.ts` renders it. It can be redrawn, not edited by hand.
 
 **What a control does** is written on it: `data-goto="Bag"`, `data-add`, `data-open`, `data-tabs`, `data-sum` and so on. `assets/kit/alive.js` makes them work, and `prompts.PAPER` teaches them. When you add one, change both, and `press.js` if it needs to know that the control isn't dead.
@@ -92,6 +93,8 @@ frontend/src/
 
 **Models**
 - Prices, sight and tool support come from the provider's own list where there is one (`catalogue.py`). Never assume tools or pictures.
+- A server of somebody's own has the id `server-…`, and its models `server-…/name`. Ollama is always `ollama`, wherever it is. No key is needed for these, and their keys are never sent to the page.
+- When someone chose a model of their own and it's away, say so. Never go over to one that costs money.
 - Keys set in Settings win over `.env`, which only fills empty ones at startup.
 - The API masks keys. They are stored as they are, so the database file is private.
 

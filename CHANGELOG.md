@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0
+## 1.0.0
 
 OpenStitch is now a design agent. You say what an app should do, and you get something you can use: screens that lead to each other, buttons that do something, and one HTML file to keep or send.
 
@@ -11,7 +11,8 @@ OpenStitch is now a design agent. You say what an app should do, and you get som
 - **Use it, then export it.** Play the screens as one app, then take it with you as a single HTML file that works offline, or as separate files
 - **A library that helps small models.** 86 blocks, 36 looks, 35 recipes, about 700 photos, drawings, patterns, charts and maps, all in `assets/kit`. A 4B model on a laptop can make a working shop
 - **A new interface**, for large and small windows, with sixteen themes to choose from
-- **Finished projects to start from.** A cloth shop, a kayak guide, a library and a guest house open as your own copy, without a model
+- **Finished projects to start from.** A cloth shop, a kayak guide, a library, a guest house, a pottery, a savings group, a repair café and a bakery open as your own copy, without a model
+- **Your own model servers.** Ollama on any computer, llama.cpp, LM Studio, vLLM, or anything that speaks like OpenAI, added by address in Settings. No key needed unless the server asks for one
 - **A spending limit.** The agent asks before going over it
 - **Your rules and guides**, which it keeps to in every project
 
@@ -34,4 +35,4 @@ Copy the `data` folder (`backend/data` if you run it without Docker) somewhere s
 
 ### Not tried yet
 
-Direct keys for OpenAI, Anthropic and Gemini. OpenRouter and Ollama were used for testing.
+Direct keys for OpenAI, Anthropic and Gemini. OpenRouter, Ollama and llama.cpp were used for testing. LM Studio and vLLM are supported from their documentation.

@@ -1,14 +1,30 @@
 <p align="center">
-  <img src="./media/logo.png" alt="OpenStitch" width="300"/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./media/logo-dark.png">
+    <img src="./media/logo.png" alt="OpenStitch" width="440">
+  </picture>
 </p>
 
 <p align="center"><b>Say what an app should do. Get one you can use.</b></p>
 
+<p align="center">
+  <a href="https://github.com/heldernoid/openstitch/releases"><img src="https://img.shields.io/github/v/release/heldernoid/openstitch?label=release&color=c8322f" alt="Latest release"></a>
+  <a href="https://github.com/heldernoid/openstitch/actions/workflows/check.yml"><img src="https://github.com/heldernoid/openstitch/actions/workflows/check.yml/badge.svg?branch=main" alt="Checks"></a>
+  <a href="https://github.com/heldernoid/openstitch/actions/workflows/scan.yml"><img src="https://github.com/heldernoid/openstitch/actions/workflows/scan.yml/badge.svg?branch=main" alt="Daily scan for vulnerabilities"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/heldernoid/openstitch?color=2f6f5e" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/python-3.11+-3776ab?logo=python&logoColor=white" alt="Python 3.11 or newer">
+  <img src="https://img.shields.io/badge/react-18-149eca?logo=react&logoColor=white" alt="React 18">
+  <a href="#models"><img src="https://img.shields.io/badge/runs_with-Ollama_%7C_llama.cpp_%7C_OpenAI_compatible-1b1613" alt="Runs with Ollama, llama.cpp and OpenAI compatible servers"></a>
+</p>
+
 OpenStitch is an open-source design agent that runs on your computer. You describe an app or a site. The agent chooses a direction with you, draws the screens, stitches them together, presses every button, and fixes what doesn't work. What you export is one HTML file that opens anywhere: pages change, lists filter, bags add up, forms answer.
 
-It works with strong cloud models, and with small ones on your own computer.
+It works with strong cloud models, and with small ones on your own computer: Ollama, llama.cpp, or any server that speaks like OpenAI.
 
-![Home: say what it should do](./media/home.jpg)
+<p align="center">
+  <a href="./media/tour.mp4"><img src="./media/tour.webp" alt="A tour of OpenStitch: themes, a finished project, one colour changed on every screen, and two apps in use" width="900"></a>
+  <br><sub>Forty seconds of it. <a href="./media/tour.mp4">Watch it sharper</a></sub>
+</p>
 
 ---
 
@@ -23,9 +39,12 @@ It works with strong cloud models, and with small ones on your own computer.
 - **Says what it guessed**, with other choices one click away
 - **Lets you do anything by hand.** Point at a part and change its words, size, colour, photo or where it leads. Change a colour or a font and every screen follows, without a model
 - **Undoes everything**, yours and the agent's, step by step
-- **Starts from words, a picture, a sketch, or something finished.** Four working projects open as your own copy, without a model
+- **Starts from words, a picture, a sketch, or something finished.** Eight working projects open as your own copy, without a model
 - **Looks the way you like.** Sixteen themes for the app itself, eight light and eight dark
+- **Uses the model you have.** On your computer, on another one in the house, or in the cloud
 - **Stops at your limit.** It asks before spending more than you allow
+
+![Eight finished projects to start from](./media/finished.jpg)
 
 | | |
 |---|---|
@@ -42,7 +61,7 @@ It works with strong cloud models, and with small ones on your own computer.
 
 ## Quick start
 
-You need [Docker](https://docs.docker.com/get-docker/), and [Ollama](https://ollama.com) or a key for a cloud model.
+You need [Docker](https://docs.docker.com/get-docker/), and a model: [Ollama](https://ollama.com), another server of your own, or a key for a cloud model.
 
 ```bash
 git clone https://github.com/heldernoid/openstitch
@@ -69,8 +88,28 @@ What we saw while building this, for one app of three to five screens:
 | Claude Sonnet 5.6 | OpenRouter | 2 to 4 minutes | $0.40 to $1.00 |
 | gpt-6-luna | OpenRouter | 1½ minutes | about $0.01 |
 | qwen3.5:4b | Ollama, small laptop GPU | 2 to 6 minutes | nothing |
+| qwen3.5-4b | llama.cpp, no GPU, 12 threads | about 4 minutes | nothing |
 
-OpenRouter and Ollama are the ones we test with. Direct keys for OpenAI, Anthropic and Gemini are supported too, but this version hasn't been tried with them yet: tell us if something is off. To start from a picture or a sketch, choose a model that can see.
+OpenRouter, Ollama and llama.cpp are the ones we test with. Direct keys for OpenAI, Anthropic and Gemini are supported too, but this version hasn't been tried with them yet: tell us if something is off. To start from a picture or a sketch, choose a model that can see.
+
+### A server of your own
+
+Ollama on this computer is found by itself. For anything else, go to **Settings, Models**:
+
+- **Ollama on another computer**: press Change beside Ollama and write its address
+- **llama.cpp, LM Studio, vLLM, or another server that speaks like OpenAI**: write its address under "Add another server", such as `http://192.168.1.20:8080`. It needs a key only if the server asks for one. OpenStitch works out what it is, which models it has, and whether they can see
+
+With llama.cpp:
+
+```bash
+llama-server -m model.gguf --mmproj mmproj.gguf --host 0.0.0.0 -c 32768 --jinja
+```
+
+- `--host 0.0.0.0` lets OpenStitch reach it from Docker or another computer. It also opens it to your network, so do this only on one you trust
+- `-c 32768` gives it room for a whole screen. Less than 16,000 is too little for most work
+- `--mmproj` is for models that can see
+
+If your own server is off, OpenStitch says so. It never goes over to a model that costs money by itself.
 
 ---
 
