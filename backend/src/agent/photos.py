@@ -128,6 +128,7 @@ class Photos:
         told = yaml.safe_load(shelf.read_text()) if shelf.exists() else []
         self.shelf = [Photo(**p) for p in told or []]
         self._stems = [_stems(p.words) for p in self.shelf]
+        self._heads = [_stems(p.words.split()[0]) for p in self.shelf]
         self._subjects = [_stems(" ".join(p.words.split()[:2])) for p in self.shelf]
         self._kept_at = kept
         self._kept: dict[str, list[dict[str, object]]] = {}
@@ -146,11 +147,13 @@ class Photos:
             return None
         things = wanted - _stems(" ".join(_LOOKS)) or wanted
         best, score = None, 0.0
-        for photo, stems, subject in zip(self.shelf, self._stems, self._subjects, strict=True):
+        for photo, stems, subject, head in zip(self.shelf, self._stems, self._subjects, self._heads, strict=True):
             both = len(wanted & stems)
             if enough < 0.55 and not things & subject:
                 continue
-            if not things & stems:
+            shared = things & stems
+            # One word in common isn't enough when it's only the setting: sticks in water aren't an elephant in water.
+            if not shared or (len(shared) == 1 and shared != things and not shared & head):
                 continue
             # What it's a photo of comes first. What else is in it counts, but less.
             about = 0.12 if wanted & subject else -0.12

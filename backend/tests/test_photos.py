@@ -29,3 +29,15 @@ def test_a_colour_alone_is_no_match() -> None:
 @pytest.mark.parametrize("words", ["old stone fortress", "twin beds pink room", "soldering iron in stand"])
 def test_something_else_is_worse_than_nothing(words: str) -> None:
     assert Photos(kit_home() / "photos.yaml").on_shelf(words, set(), 0.2) is None
+
+
+def test_a_photo_that_only_shares_the_setting_is_not_taken() -> None:
+    shelf = Photos(kit_home() / "photos.yaml")
+    for asked, wrong in (
+        ("sticks in water", "elephant"),
+        ("young tree in pot", "christmas"),
+        ("mossy leaf green", "butterfly"),
+    ):
+        for enough in (0.55, 0.2):
+            found = shelf.on_shelf(asked, set(), enough)
+            assert found is None or wrong not in found.words
