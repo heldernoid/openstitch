@@ -8,6 +8,10 @@ updates:
     cooldown: { default-days: 7 }
     groups:
       small: { update-types: [minor, patch] }
+    ignore:
+      # typescript-eslint doesn't work with 7 yet. Take this away when it does.
+      - dependency-name: typescript
+        versions: [">=7"]
   - package-ecosystem: uv
     directory: /backend
     schedule: { interval: weekly }
@@ -18,6 +22,10 @@ updates:
     directories: [/backend, /frontend]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
+    ignore:
+      # We stay on the long-term versions of Node, and move to the next one by hand.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
