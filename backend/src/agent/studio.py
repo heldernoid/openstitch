@@ -190,6 +190,6 @@ class Studio:
 
 def _dollars(text: str | None, default: float) -> float:
     try:
-        return max(0.0, float(text)) if text not in (None, "") else default  # type: ignore[arg-type]
+        return max(0.0, float(text)) if text not in (None, "") else default
     except ValueError:
         return default
