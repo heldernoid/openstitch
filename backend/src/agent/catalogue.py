@@ -11,13 +11,16 @@ from typing import Any
 import httpx
 import structlog
 
-from ..config import config
 from .llm import PROVIDERS, Model
+from .servers import Server
 
 logger: structlog.BoundLogger = structlog.get_logger()
 
 Json = dict[str, Any]
 _KEEP = 1800.0  # seconds a list stays good
+_KEEP_OWN = 10.0  # on your own server, a model can be there the next moment
+_ROOM = 32_768  # when a server doesn't say
+_NOT_CHAT = re.compile(r"embed|rerank|whisper|\btts\b|bge-|clip", re.IGNORECASE)
 
 
 @dataclass
@@ -34,6 +37,7 @@ class Entry:
     small: bool = False  # needs guiding
     good: bool = False  # worth suggesting
     made: int = 0
+    place: str = ""  # the name of your own server that has it
 
 
 # Makers whose newest models draw well, and what the model's name looks like.
@@ -63,21 +67,35 @@ class Catalogue:
     def forget(self) -> None:
         self._kept.clear()
 
-    async def all(self, keys: dict[str, str]) -> list[Entry]:
-        wanted = [("ollama", ""), *((p, keys.get(p, "")) for p in PROVIDERS if p != "ollama" and keys.get(p))]
-        lists = await asyncio.gather(*(self._of(p, k) for p, k in wanted))
-        return [e for entries in lists for e in entries]
+    async def all(self, keys: dict[str, str], servers: list[Server]) -> list[Entry]:
+        cloud = [(p, keys.get(p, "")) for p in PROVIDERS if keys.get(p)]
+        lists = await asyncio.gather(*(self.at(s) for s in servers), *(self._of(p, k) for p, k in cloud))
+        return [e for entries in lists for e in entries or []]
+
+    async def at(self, server: Server) -> list[Entry] | None:
+        """The models on a server of your own. None when it isn't answering."""
+        slot = f"{server.id}:{server.url}:{hash(server.key)}"
+        kept = self._kept.get(slot)
+        if kept and time.monotonic() - kept[0] < _KEEP_OWN:
+            return kept[1]
+        try:
+            found = await (_ollama(server) if server.kind == "ollama" else _like_openai(server))
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            logger.info("catalogue.away", server=server.name, error=str(exc)[:160])
+            self._kept.pop(slot, None)
+            return None
+        self._kept[slot] = (time.monotonic(), found)
+        return found
 
     async def _of(self, provider: str, key: str) -> list[Entry]:
         slot = f"{provider}:{hash(key)}"
         kept = self._kept.get(slot)
-        if kept and time.monotonic() - kept[0] < (_KEEP if provider != "ollama" else 10):
+        if kept and time.monotonic() - kept[0] < _KEEP:
             return kept[1]
         try:
             found: list[Entry] = await getattr(self, f"_{provider}")(key)
         except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
-            if provider != "ollama":
-                logger.info("catalogue.unreachable", provider=provider, error=str(exc)[:160])
+            logger.info("catalogue.unreachable", provider=provider, error=str(exc)[:160])
             return kept[1] if kept else []
         self._kept[slot] = (time.monotonic(), found)
         return found
@@ -162,36 +180,107 @@ class Catalogue:
         _suggest(out)
         return out
 
-    async def _ollama(self, _: str) -> list[Entry]:
-        base = config.ollama_base_url.rstrip("/")
-        async with httpx.AsyncClient(timeout=4) as client:
-            answer = await client.get(f"{base}/api/tags")
-            answer.raise_for_status()
-            names = [m["name"] for m in answer.json().get("models", [])]
-            told = await asyncio.gather(*(client.post(f"{base}/api/show", json={"model": n}) for n in names))
-        out = []
-        for name, shown in zip(names, told, strict=True):
-            about: Json = shown.json() if shown.status_code == 200 else {}
-            can = about.get("capabilities") or []
-            if "embedding" in can:
-                continue
-            info = about.get("model_info") or {}
-            window = next((int(v) for k, v in info.items() if k.endswith(".context_length")), 8192)
-            size = _billions(str((about.get("details") or {}).get("parameter_size") or ""))
-            out.append(
-                Entry(
-                    f"ollama/{name}",
-                    name,
-                    "ollama",
-                    sees="vision" in can,
-                    tools="tools" in can,
-                    window=window,
-                    local=True,
-                    small=size < 24 or "tools" not in can,
-                    good=True,
-                )
+
+async def _ollama(server: Server) -> list[Entry]:
+    async with httpx.AsyncClient(timeout=4, headers=server.headers) as client:
+        answer = await client.get(f"{server.url}/api/tags")
+        answer.raise_for_status()
+        names = [m["name"] for m in answer.json().get("models", [])]
+        told = await asyncio.gather(*(client.post(f"{server.url}/api/show", json={"model": n}) for n in names))
+    out = []
+    for name, shown in zip(names, told, strict=True):
+        about: Json = shown.json() if shown.status_code == 200 else {}
+        can = about.get("capabilities") or []
+        if "embedding" in can:
+            continue
+        info = about.get("model_info") or {}
+        out.append(
+            _own(
+                server,
+                name,
+                sees="vision" in can,
+                tools="tools" in can,
+                window=next((int(v) for k, v in info.items() if k.endswith(".context_length")), 8192),
+                size=_billions(str((about.get("details") or {}).get("parameter_size") or "")),
             )
-        return out
+        )
+    return out
+
+
+async def _like_openai(server: Server) -> list[Entry]:
+    """What a model can do isn't in OpenAI's list. llama.cpp, vLLM and LM Studio each say it somewhere."""
+    root = server.url.removesuffix("/v1")
+    async with httpx.AsyncClient(timeout=4, headers=server.headers) as client:
+        answer = await client.get(f"{server.url}/models")
+        answer.raise_for_status()
+        listed: list[Json] = answer.json()["data"]
+        props, studio = await asyncio.gather(_extra(client, f"{root}/props"), _extra(client, f"{root}/api/v0/models"))
+    more = {m["id"]: m for m in studio.get("data") or [] if isinstance(m, dict) and "id" in m}
+    out = []
+    for m in listed:
+        name, also = str(m["id"]), more.get(m["id"], {})
+        if _NOT_CHAT.search(name) or also.get("type") == "embeddings":
+            continue
+        meta = m.get("meta") or {}
+        # Only when there's one model do the server's own settings say something about it.
+        alone = props if len(listed) == 1 else {}
+        room = (
+            meta.get("n_ctx")
+            or (alone.get("default_generation_settings") or {}).get("n_ctx")
+            or m.get("max_model_len")
+            or also.get("loaded_context_length")
+            or also.get("max_context_length")
+            or m.get("context_length")
+        )
+        tools = (alone.get("chat_template_caps") or {}).get("supports_tools")
+        if tools is None and "capabilities" in also:
+            tools = "tool_use" in also["capabilities"]
+        out.append(
+            _own(
+                server,
+                name,
+                sees="image" in ((m.get("architecture") or {}).get("input_modalities") or [])
+                or bool((alone.get("modalities") or {}).get("vision"))
+                or also.get("type") == "vlm",
+                # Nobody says. Then it's tried, and asked in words when the server doesn't take tools.
+                tools=tools is not False,
+                window=int(room or _ROOM),
+                size=float(meta.get("n_params") or 0) / 1e9 or _size_in(name),
+            )
+        )
+    return out
+
+
+async def _extra(client: httpx.AsyncClient, url: str) -> Json:
+    try:
+        answer = await client.get(url)
+        told = answer.json() if answer.status_code == 200 else {}
+    except (httpx.HTTPError, ValueError):
+        return {}
+    return told if isinstance(told, dict) else {}
+
+
+def _own(server: Server, name: str, *, sees: bool, tools: bool, window: int, size: float) -> Entry:
+    return Entry(
+        f"{server.id}/{name}",
+        # llama.cpp without a name for the model gives the file's.
+        re.sub(r"^.*[/\\]|\.gguf$", "", name) if name.endswith(".gguf") else name,
+        server.id,
+        sees=sees,
+        tools=tools,
+        window=window,
+        local=True,
+        # Led when it's small, and when nobody can say how large it is.
+        small=size < 24 or not tools,
+        good=True,
+        place=server.place,
+    )
+
+
+def _size_in(name: str) -> float:
+    """Billions of parameters, from names like Qwen3-30B-A3B."""
+    found = re.search(r"(?<![\w.])(\d+(?:\.\d+)?)b(?![a-z])", name, re.IGNORECASE)
+    return float(found.group(1)) if found else 0.0
 
 
 def _billions(size: str) -> float:
@@ -221,6 +310,9 @@ def pick(entries: list[Entry], wanted: str) -> Entry | None:
         return by_id[wanted]
     if f"ollama/{wanted}" in by_id:
         return by_id[f"ollama/{wanted}"]
+    if wanted and Model(wanted).own:
+        # Somebody who chose a model of their own never gets a bill because their server is off.
+        entries = [e for e in entries if e.local]
     good = [e for e in entries if e.good]
     for pattern in _PREFER:
         found = [e for e in good if re.search(pattern, e.id)]
@@ -229,10 +321,14 @@ def pick(entries: list[Entry], wanted: str) -> Entry | None:
     return next(iter(good or entries), None)
 
 
-def as_model(entry: Entry, keys: dict[str, str]) -> Model:
+def as_model(entry: Entry, keys: dict[str, str], servers: list[Server]) -> Model:
+    server = next((s for s in servers if s.id == entry.provider), None)
     return Model(
         entry.id,
-        key=keys.get(entry.provider, ""),
+        key=server.key if server else keys.get(entry.provider, ""),
+        base=server.url if server else "",
+        kind=server.kind if server else "openai",
+        place=server.name if server else "",
         sees=entry.sees,
         tools=entry.tools,
         price_in=entry.price_in / 1e6,

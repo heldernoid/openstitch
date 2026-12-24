@@ -79,9 +79,9 @@ export function Home(): ReactElement {
             <Thread radius={18} />
             {models && !models.chosen && (
               <p className="dead-box">
-                There's no model to design with yet.{' '}
+                {models.models.length ? "The model you chose isn't there now. Start its server, or choose another below." : "There's no model to design with yet."}{' '}
                 <button type="button" className="btn small" onClick={() => show('settings', true)}>
-                  Add one
+                  {models.models.length ? 'Look at your servers' : 'Add one'}
                 </button>
               </p>
             )}

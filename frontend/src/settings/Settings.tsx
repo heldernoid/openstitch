@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { settings as api, socketUrl } from '../lib/api'
-import type { Guide, Rule } from '../lib/api'
+import type { Guide, Rule, Server } from '../lib/api'
+import { count } from '../lib/words'
 import { useLibrary } from '../store/library'
 import { useProject } from '../store/project'
 import { attempt, useUi } from '../store/ui'
@@ -64,6 +65,131 @@ function Key({ provider, name, about, kept, onKept }: { provider: string; name: 
   )
 }
 
+function OllamaAddress({ server, onDone }: { server: Server; onDone: (changed: boolean) => void }): ReactElement {
+  const [address, setAddress] = useState(server.url)
+  const [wrong, setWrong] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function move(to: string) {
+    setBusy(true)
+    const told = await attempt(api.moveOllama(to))
+    setBusy(false)
+    if (told?.ok) onDone(true)
+    else if (told) setWrong(told.error)
+  }
+  return (
+    <form
+      className="server-form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        void move(address)
+      }}
+    >
+      <input className="field" aria-label="Address of Ollama" autoFocus spellCheck={false} value={address} onChange={(e) => setAddress(e.target.value)} />
+      <button className="btn small" disabled={!address.trim() || busy}>
+        {busy ? 'Looking' : 'Keep'}
+      </button>
+      <button type="button" className="btn small bare" disabled={busy} onClick={() => void move('')}>
+        Use the usual one
+      </button>
+      <button type="button" className="btn small bare" onClick={() => onDone(false)}>
+        Cancel
+      </button>
+      {wrong && (
+        <p className="bad-text" role="alert">
+          {wrong}
+        </p>
+      )}
+    </form>
+  )
+}
+
+function Servers(): ReactElement {
+  const loadModels = useLibrary((s) => s.loadModels)
+  const [servers, setServers] = useState<Server[] | null>(null)
+  const [moving, setMoving] = useState(false)
+  const [address, setAddress] = useState('')
+  const [key, setKey] = useState('')
+  const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const load = useCallback(async () => setServers((await attempt(api.servers())) ?? []), [])
+  useEffect(() => void load(), [load])
+  const changed = () => {
+    void load()
+    void loadModels()
+  }
+
+  async function add() {
+    setBusy(true)
+    const told = await attempt(api.addServer(address, key))
+    setBusy(false)
+    if (!told) return
+    if (!told.ok) return setSaid({ ok: false, text: told.error })
+    setSaid({ ok: true, text: `Found ${told.server.name}, with ${count(told.server.models, 'model')}.` })
+    setAddress('')
+    setKey('')
+    changed()
+  }
+
+  return (
+    <div>
+      <h3>On your own computers</h3>
+      <p className="hint">Your designs stay with you and it costs nothing. Small models build from finished parts, so even they do well.</p>
+      <div className="servers">
+        {servers?.map((s) => (
+          <div className="list-row" key={s.id}>
+            <div>
+              <b>{s.name}</b>
+              {s.id === 'ollama' && moving ? (
+                <OllamaAddress
+                  server={s}
+                  onDone={(moved) => {
+                    setMoving(false)
+                    if (moved) changed()
+                  }}
+                />
+              ) : (
+                <p className="hint">
+                  {s.url}
+                  {s.models > 0 && ` · ${count(s.models, 'model')}`}
+                </p>
+              )}
+              {s.note && <p className="warn-text">{s.note}</p>}
+            </div>
+            {s.id !== 'ollama' && <IconButton icon="trash" label={`Remove ${s.name}`} onClick={() => void attempt(api.removeServer(s.id)).then(changed)} />}
+            {s.id === 'ollama' && !moving && (
+              <button type="button" className="btn small" aria-label="Change the address of Ollama" onClick={() => setMoving(true)}>
+                Change
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      <form
+        className="server-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void add()
+        }}
+      >
+        <label className="label">
+          Add another server
+          <input className="field" placeholder="http://192.168.1.20:8080" spellCheck={false} value={address} onChange={(e) => setAddress(e.target.value)} />
+        </label>
+        <label className="label">
+          Key, only if it asks
+          <input className="field" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} />
+        </label>
+        <button className="btn small" disabled={!address.trim() || busy}>
+          {busy ? 'Looking' : 'Add'}
+        </button>
+        <p className={said ? (said.ok ? 'good-text' : 'bad-text') : 'hint'} role="status">
+          {said?.text ?? 'Another Ollama, llama.cpp, LM Studio, vLLM, or anything that speaks like OpenAI.'}
+        </p>
+      </form>
+    </div>
+  )
+}
+
 function Pull(): ReactElement {
   const load = useLibrary((s) => s.loadModels)
   const [name, setName] = useState('')
@@ -88,8 +214,7 @@ function Pull(): ReactElement {
   }
   return (
     <div>
-      <h3>On this computer</h3>
-      <p className="hint">With Ollama. Nothing leaves your computer and it costs nothing. Small models build from finished parts, so even they do well.</p>
+      <h3>Download a model with Ollama</h3>
       <form
         className="key-row"
         style={{ gridTemplateColumns: '1fr auto' }}
@@ -138,6 +263,7 @@ function ModelsPage({ kept, reload }: { kept: Record<string, string>; reload: ()
           />
         ))}
       </div>
+      <Servers />
       <Pull />
     </>
   )

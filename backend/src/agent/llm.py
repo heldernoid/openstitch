@@ -38,6 +38,8 @@ _THINK = re.compile(r"<think(?:ing)?>.*?(?:</think(?:ing)?>|\Z)", re.DOTALL | re
 _TOOL_TEXT = re.compile(
     r"```(?:tool|tool_call|json)?\s*(\{.*?\})\s*```|<tool_call>\s*(\{.*?\})\s*</tool_call>", re.DOTALL
 )
+# llama.cpp and vLLM only take tools when they were started for it, and say so in these ways.
+_TOOLS_OFF = re.compile(r"--jinja|tools? param|tool choice requires|enable-auto-tool-choice", re.IGNORECASE)
 _SECRET = re.compile(r"(?:sk|key|AIza)[-\w]{12,}")
 
 
@@ -61,16 +63,27 @@ class Model:
     price_in: float = 0.0  # dollars per token
     price_out: float = 0.0
     window: int = 128_000
+    kind: Literal["ollama", "openai"] = "openai"  # how a server of your own is spoken to
+    place: str = ""  # what that server is called
 
     @property
     def provider(self) -> str:
         head = self.ident.split("/", 1)[0]
-        return head if head in PROVIDERS else "ollama"
+        return head if head in PROVIDERS or head.startswith("server-") else "ollama"
 
     @property
     def name(self) -> str:
         head, _, rest = self.ident.partition("/")
-        return rest if head in PROVIDERS else self.ident
+        return rest if head == self.provider else self.ident
+
+    @property
+    def own(self) -> bool:
+        """On a server of your own, which costs nothing and may not need a key."""
+        return self.provider not in _BASES
+
+    @property
+    def who(self) -> str:
+        return self.place or _NAMES.get(self.provider, "Your server")
 
 
 @dataclass
@@ -328,7 +341,7 @@ class _Quiet:
 
 
 def _plain_error(status: int, body: str, model: Model) -> ModelError:
-    who = _NAMES[model.provider]
+    who = model.who
     try:
         told = json.loads(body)
         inner = told.get("error", told) if isinstance(told, dict) else {}
@@ -338,6 +351,11 @@ def _plain_error(status: int, body: str, model: Model) -> ModelError:
     words = _SECRET.sub("…", re.sub(r"\s+", " ", words)).strip()[:240]
     if status in (401, 403):
         return ModelError(f"{who} didn't accept the key. Check it in Settings.")
+    if re.search(r"exceeds?.{0,30}context|context (size|length|window)", words, re.IGNORECASE) and model.own:
+        return ModelError(
+            f"{who} was started with too little room for this. Start it with more, 32,768 tokens or above "
+            f"(-c 32768 in llama.cpp). It said: {words}"
+        )
     if status == 402:
         return ModelError(f"{who} says there isn't enough credit for this. Add credit there or choose a cheaper model.")
     if status == 404 and not re.search(r"tool|function", words, re.IGNORECASE):
@@ -358,6 +376,7 @@ class LLM:
         self._client = httpx.AsyncClient(timeout=httpx.Timeout(300, connect=20), transport=transport)
         self._no_tools: set[str] = set()
         self._no_effort: set[str] = set()
+        self._no_json: set[str] = set()
 
     async def close(self) -> None:
         await self._client.aclose()
@@ -389,17 +408,26 @@ class LLM:
                     await heard(kind, words)
 
             try:
-                turn = self._ollama if model.provider == "ollama" else self._openai
+                speaks_ollama = model.provider == "ollama" or (model.own and model.kind == "ollama")
+                turn = self._ollama if speaks_ollama else self._openai
                 reply = await turn(model, asked, tools if native else None, most, pass_on, effort, as_json)
             except httpx.ConnectError:
                 raise ModelError(self._unreachable(model)) from None
             except (httpx.TransportError, ModelError) as exc:
                 words = str(exc)
+                if isinstance(exc, ModelError) and exc.again and native and _TOOLS_OFF.search(words):
+                    self._no_tools.add(model.ident)
+                    continue
                 if isinstance(exc, ModelError) and not exc.again:
+                    if as_json and model.own and model.ident not in self._no_json and "response_format" in words:
+                        self._no_json.add(model.ident)
+                        continue
                     if native and re.search(r"tool|function", words, re.IGNORECASE):
                         self._no_tools.add(model.ident)
                         continue
-                    if effort != "none" and re.search(r"reasoning|think|effort", words, re.IGNORECASE):
+                    if (effort != "none" or model.own) and re.search(
+                        r"reasoning|think|effort|template", words, re.IGNORECASE
+                    ):
                         if model.ident not in self._no_effort:
                             self._no_effort.add(model.ident)
                             continue
@@ -411,7 +439,7 @@ class LLM:
                 if tries > 2 or started:
                     if isinstance(exc, ModelError):
                         raise
-                    raise ModelError(f"The connection to {_NAMES[model.provider]} was lost.", again=True) from None
+                    raise ModelError(f"The connection to {model.who} was lost.", again=True) from None
                 await asyncio.sleep(1.5 * 3 ** (tries - 1))
                 continue
             break
@@ -425,11 +453,9 @@ class LLM:
 
     @staticmethod
     def _unreachable(model: Model) -> str:
-        if model.provider == "ollama":
-            return (
-                f"Ollama isn't answering at {model.base or config.ollama_base_url}. Start it, or choose a cloud model."
-            )
-        return f"{_NAMES[model.provider]} can't be reached. Check the internet connection."
+        if model.own:
+            return f"{model.who} isn't answering at {model.base or config.ollama_base_url}. Start it, or choose another model."
+        return f"{model.who} can't be reached. Check the internet connection."
 
     # OpenAI's shape, which OpenRouter, Anthropic and Gemini also speak
 
@@ -443,8 +469,8 @@ class LLM:
         effort: str,
         as_json: bool,
     ) -> Reply:
-        if not model.key:
-            raise ModelError(f"There's no key for {_NAMES[model.provider]} yet. Add one in Settings.")
+        if not model.key and not model.own:
+            raise ModelError(f"There's no key for {model.who} yet. Add one in Settings.")
         body: Json = {
             "model": model.name,
             "messages": _as_openai(messages, model.sees, tools is not None),
@@ -454,14 +480,19 @@ class LLM:
         }
         if tools:
             body["tools"] = [t.as_function() for t in tools]
-        if as_json and model.provider != "anthropic":
+        if as_json and model.provider != "anthropic" and model.ident not in self._no_json:
             body["response_format"] = {"type": "json_object"}
         if model.ident not in self._no_effort:
             if model.provider == "openrouter":
                 body["reasoning"] = {"enabled": False} if effort == "none" else {"effort": effort}
+            elif model.own:
+                # llama.cpp, vLLM and SGLang hand this to the model's template. Small models think for minutes otherwise.
+                body["chat_template_kwargs"] = {"enable_thinking": effort in ("medium", "high")}
             elif model.provider in ("openai", "gemini") and effort != "none":
                 body["reasoning_effort"] = effort
-        headers = {"Authorization": f"Bearer {model.key}"}
+        if model.own:
+            body["temperature"] = 0.6
+        headers = {"Authorization": f"Bearer {model.key}"} if model.key else {}
         if model.provider == "openrouter":
             body["usage"] = {"include": True}
             _cache_marks(body, model)
@@ -526,7 +557,8 @@ class LLM:
             body["think"] = effort in ("medium", "high")
         reply, quiet = Reply(), _Quiet()
         base = (model.base or config.ollama_base_url).rstrip("/")
-        async for chunk in self._events(f"{base}/api/chat", body, {}, model):
+        headers = {"Authorization": f"Bearer {model.key}"} if model.key else {}
+        async for chunk in self._events(f"{base}/api/chat", body, headers, model):
             if chunk.get("error"):
                 raise _plain_error(400, json.dumps(chunk), model)
             said = chunk.get("message") or {}
@@ -550,7 +582,9 @@ class LLM:
         return reply
 
     async def _events(self, url: str, body: Json, headers: Mapping[str, str], model: Model) -> AsyncIterator[Json]:
-        async with self._client.stream("POST", url, json=body, headers=headers) as answer:
+        # A long request can take a small computer many minutes to read before it says a word.
+        wait = httpx.Timeout(1800 if model.own else 300, connect=20)
+        async with self._client.stream("POST", url, json=body, headers=headers, timeout=wait) as answer:
             if answer.status_code != 200:
                 raise _plain_error(answer.status_code, (await answer.aread()).decode(errors="replace"), model)
             async for line in answer.aiter_lines():

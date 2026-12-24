@@ -133,6 +133,8 @@ export interface ModelEntry {
   local: boolean
   small: boolean
   good: boolean
+  /** The name of your own server that has it. Empty for Ollama on this computer. */
+  place: string
 }
 
 export interface Models {
@@ -141,6 +143,20 @@ export interface Models {
   keys: string[]
   eyes: boolean
 }
+
+/** A model server of your own: Ollama, llama.cpp, or anything that speaks like OpenAI. */
+export interface Server {
+  id: string
+  name: string
+  url: string
+  kind: 'ollama' | 'openai'
+  has_key: boolean
+  models: number
+  /** What to do about it, when something is. */
+  note: string
+}
+
+type Kept = { ok: true; server: Server } | { ok: false; error: string }
 
 export interface Rule {
   id: string
@@ -356,6 +372,10 @@ export const settings = {
   models: () => get<Models>('/api/models'),
   checkKey: (provider: string, key: string) =>
     post<{ ok: boolean; error?: string }>('/api/models/check-key', { provider, key }),
+  servers: () => get<Server[]>('/api/models/servers'),
+  addServer: (address: string, key: string) => post<Kept>('/api/models/servers', { url: address, key }),
+  moveOllama: (address: string) => put<Kept>('/api/models/servers/ollama', { url: address }),
+  removeServer: (id: string) => remove<void>(`/api/models/servers/${id}`),
   rules: (project = '') => get<Rule[]>(`/api/rules?project_id=${project}`),
   addRule: (text: string, project: string | null) => post<Rule>('/api/rules', { text, project_id: project }),
   removeRule: (id: string) => remove<void>(`/api/rules/${id}`),

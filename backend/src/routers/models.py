@@ -1,16 +1,19 @@
-"""Checking a key, and getting models for Ollama."""
+"""Where models come from: keys, servers of your own, and downloads for Ollama."""
 
 from __future__ import annotations
 
+import asyncio
 import json
+from typing import Any
 
 import httpx
 import structlog
-from fastapi import APIRouter, WebSocket
-from pydantic import BaseModel
+from fastapi import APIRouter, HTTPException, Request, WebSocket
+from pydantic import BaseModel, Field
 
+from ..agent import servers
 from ..agent.catalogue import catalogue
-from ..config import config
+from ..agent.servers import NoServer, Server
 from ..origins import may_connect
 
 logger: structlog.BoundLogger = structlog.get_logger()
@@ -54,6 +57,73 @@ async def check_key(body: KeyCheck) -> dict[str, bool | str]:
     }
 
 
+# ── Servers of your own ───────────────────────────────────────────────────────
+
+_TIGHT = 16_000  # tokens. Below this, a screen and what's needed to draw it don't fit
+
+
+async def _about(server: Server) -> dict[str, Any]:
+    entries = await catalogue.at(server)
+    note = ""
+    tight = min((e.window for e in entries or [] if server.kind == "openai"), default=_TIGHT)
+    if entries is None:
+        note = "It isn't answering now."
+    elif not entries:
+        note = "It has no models yet."
+    elif tight < _TIGHT:
+        note = f"It only has room for {tight:,} tokens. Start it with 32,768 or more (-c 32768 in llama.cpp)."
+    return {
+        "id": server.id,
+        "name": server.name,
+        "url": server.url,
+        "kind": server.kind,
+        "has_key": bool(server.key),
+        "models": len(entries or []),
+        "note": note,
+    }
+
+
+class Address(BaseModel):
+    url: str = Field(max_length=500)
+    key: str = Field("", max_length=500)
+
+
+@router.get("/models/servers")
+async def list_servers(request: Request) -> list[dict[str, Any]]:
+    all_of_them = await servers.servers_of(request.app.state.db.conn)
+    return list(await asyncio.gather(*(_about(s) for s in all_of_them)))
+
+
+@router.post("/models/servers")
+async def add_server(body: Address, request: Request) -> dict[str, Any]:
+    try:
+        server = await servers.add(request.app.state.db.conn, body.url, body.key)
+    except NoServer as exc:
+        return {"ok": False, "error": str(exc)}
+    catalogue.forget()
+    return {"ok": True, "server": await _about(server)}
+
+
+@router.put("/models/servers/ollama")
+async def move_ollama(body: Address, request: Request) -> dict[str, Any]:
+    try:
+        server = await servers.move_ollama(request.app.state.db.conn, body.url)
+    except NoServer as exc:
+        return {"ok": False, "error": str(exc)}
+    catalogue.forget()
+    return {"ok": True, "server": await _about(server)}
+
+
+@router.delete("/models/servers/{ident}", status_code=204)
+async def remove_server(ident: str, request: Request) -> None:
+    if ident == "ollama":
+        raise HTTPException(400, "Ollama stays in the list. Its address can be changed.")
+    await servers.remove(request.app.state.db.conn, ident)
+
+
+# ── Downloads ─────────────────────────────────────────────────────────────────
+
+
 class PullRequest(BaseModel):
     model: str
 
@@ -80,13 +150,14 @@ async def pull_model_ws(websocket: WebSocket) -> None:
         await websocket.close()
         return
 
+    ollama = (await servers.servers_of(websocket.app.state.db.conn))[0]
     logger.info("models.pull_start", model=model_name)
 
     try:
         async with httpx.AsyncClient(timeout=None) as client:
             async with client.stream(
                 "POST",
-                f"{config.ollama_base_url}/api/pull",
+                f"{ollama.url}/api/pull",
                 json={"name": model_name, "stream": True},
             ) as resp:
                 if resp.status_code != 200:
@@ -122,7 +193,7 @@ async def pull_model_ws(websocket: WebSocket) -> None:
     except Exception as exc:
         logger.error("models.pull_error", model=model_name, error=str(exc))
         away = isinstance(exc, httpx.ConnectError)
-        told = "Ollama isn't running on this computer." if away else f"The download failed: {exc}"
+        told = f"Ollama isn't answering at {ollama.url}. Is it started?" if away else f"The download failed: {exc}"
         await websocket.send_json({"type": "error", "message": told})
         await websocket.close()
         return

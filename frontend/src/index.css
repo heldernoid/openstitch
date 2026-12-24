@@ -400,6 +400,12 @@ dialog.modal::backdrop { background: var(--veil); }
 .settings-page { min-height: 420px; display: grid; gap: 22px; align-content: start; }
 .settings-page > div > .hint { margin-top: 2px; }
 .key-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; }
+.server-form { display: grid; grid-template-columns: minmax(0, 1fr) 170px auto; gap: 8px 10px; align-items: end; padding-top: 14px; }
+.server-form > p { grid-column: 1 / -1; }
+.list-row .server-form { grid-template-columns: minmax(0, 1fr) auto auto auto; padding-top: 6px; }
+.servers .hint { overflow-wrap: anywhere; }
+.servers { margin-top: 8px; }
+.warn-text { color: var(--warn); }
 .good-text { color: var(--good); }
 .bad-text { color: var(--bad); }
 .list-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--border); }
@@ -449,6 +455,8 @@ dialog.modal::backdrop { background: var(--veil); }
   .patch { padding: 22px 20px 14px; }
   .settings, .library { grid-template-columns: minmax(0, 1fr); }
   .settings nav { display: flex; overflow-x: auto; }
+  .server-form, .list-row .server-form { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .server-form .field, .server-form .label { width: 100%; }
   .library { height: auto; }
   .library-list { max-height: 180px; }
   .library-view .frame { height: 50vh; }

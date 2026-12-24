@@ -13,6 +13,7 @@ from ..agent.catalogue import as_json, catalogue, pick
 from ..agent.desk import now
 from ..agent.eyes import eyes
 from ..agent.runs import Asked
+from ..agent.servers import servers_of
 from ..agent.studio import keys_of
 from ..db.repositories.settings import SettingsRepository
 from ..origins import may_connect
@@ -92,7 +93,7 @@ async def watch_run(websocket: WebSocket, run_id: str, after: int = 0) -> None:
 @router.get("/api/models")
 async def list_models(studio: AStudio) -> Json:
     keys = await keys_of(studio.conn)
-    entries = await catalogue.all(keys)
+    entries = await catalogue.all(keys, await servers_of(studio.conn))
     chosen = pick(entries, await SettingsRepository(studio.conn).get("model") or "")
     return {
         "models": [as_json(e) for e in entries],

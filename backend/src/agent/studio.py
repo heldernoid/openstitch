@@ -19,10 +19,11 @@ from .director import Director, as_state
 from .eyes import eyes
 from .guided import Guided, fitting
 from .kit import the_kit
-from .llm import LLM, ModelError, llm
+from .llm import LLM, Model, ModelError, llm
 from .paint import Hands, OverLimit
 from .photos import the_photos
 from .runs import Asked, Run, Runs
+from .servers import servers_of
 
 logger: structlog.BoundLogger = structlog.get_logger()
 
@@ -50,21 +51,27 @@ class Studio:
         await self.runs.stop_all()
         await eyes.close()
 
-    async def model_for(self, wanted: str) -> tuple[Entry, dict[str, str]]:
-        keys = await keys_of(self.conn)
+    async def model_for(self, wanted: str) -> tuple[Entry, Model]:
+        keys, servers = await keys_of(self.conn), await servers_of(self.conn)
         settings = await SettingsRepository(self.conn).get_all()
-        entry = pick(await catalogue.all(keys), wanted or settings.get("model", ""))
-        if entry is None:
+        wanted = wanted or settings.get("model", "")
+        entries = await catalogue.all(keys, servers)
+        entry = pick(entries, wanted)
+        if entry is None and entries:
+            server = next((s for s in servers if s.id == Model(wanted).provider), None)
+            where = f"{server.name} isn't answering at {server.url}, or it" if server else "The server that had it"
             raise ModelError(
-                "There's no model to work with yet. Add a key in Settings, or start Ollama and pull a model."
+                f"The model you chose isn't there. {where} no longer has it. Start it again, or choose another model."
             )
-        return entry, keys
+        if entry is None:
+            raise ModelError("There's no model to work with yet. Add a key in Settings, or a server of your own.")
+        return entry, as_model(entry, keys, servers)
 
     async def start(self, desk: Desk, asked: Asked) -> Run:
         return await self.runs.start(desk, asked, lambda run: self._work(run, desk, asked))
 
     async def _work(self, run: Run, desk: Desk, asked: Asked) -> None:
-        entry, keys = await self.model_for(asked.model)
+        entry, model = await self.model_for(asked.model)
         asked.model = entry.id
         await self.conn.execute("UPDATE runs SET model = ? WHERE id = ?", (entry.id, run.id))
         await run.tell("model", id=entry.id, name=entry.name)
@@ -79,7 +86,7 @@ class Studio:
                 run,
                 desk,
                 self.llm,
-                as_model(entry, keys),
+                model,
                 self.photos,
                 change,
                 limit=_dollars(settings.get("spend_limit"), 2.0),

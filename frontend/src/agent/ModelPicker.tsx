@@ -15,7 +15,7 @@ const PROVIDERS: Record<string, string> = {
 }
 
 function about(m: ModelEntry): string {
-  const cost = m.local ? 'Free, runs here' : m.price_out ? `$${m.price_in.toFixed(2)} in, $${m.price_out.toFixed(2)} out per million` : ''
+  const cost = m.place ? `Runs on ${m.place}` : m.local ? 'Free, runs here' : m.price_out ? `$${m.price_in.toFixed(2)} in, $${m.price_out.toFixed(2)} out per million` : ''
   return [cost, m.sees ? '' : "can't see pictures", m.small ? 'gets more help' : ''].filter(Boolean).join(' · ')
 }
 
@@ -27,11 +27,13 @@ export function ModelPicker(): ReactElement {
   const chosen = models?.models.find((m) => m.id === models.chosen)
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  const found = (models?.models ?? []).filter((m) => words.every((w) => `${m.id} ${m.name}`.toLowerCase().includes(w)))
+  const found = (models?.models ?? []).filter((m) => words.every((w) => `${m.id} ${m.name} ${m.place}`.toLowerCase().includes(w)))
   const good = found.filter((m) => m.good)
+  const places = [...new Set(found.filter((m) => m.place).map((m) => m.place))]
   const groups: [string, ModelEntry[]][] = [
     ['Good at this', good],
-    ...Object.entries(PROVIDERS).map(([id, name]): [string, ModelEntry[]] => [name, found.filter((m) => m.provider === id && !m.good).slice(0, 60)]),
+    ...Object.entries(PROVIDERS).map(([id, name]): [string, ModelEntry[]] => [name, found.filter((m) => m.provider === id && !m.good && !m.place).slice(0, 60)]),
+    ...places.map((place): [string, ModelEntry[]] => [place, found.filter((m) => m.place === place && !m.good).slice(0, 60)]),
   ]
 
   return (
@@ -84,7 +86,7 @@ export function ModelPicker(): ReactElement {
                 }}
               >
                 <Icon name="plus" />
-                Add models or a key
+                Add models, a server or a key
               </button>
             </li>
           </ul>
