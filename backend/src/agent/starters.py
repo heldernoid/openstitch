@@ -100,8 +100,9 @@ async def keep(db: Path, project_id: str, name: str, about: str, order: int = 99
         raise ValueError("There's no such project, or it has no design yet")
     folder = starters_home() / name
     folder.mkdir(parents=True, exist_ok=True)
-    # The way the menu has them. The first one is where the app starts.
-    menu = [n.lower() for code in desk.parts.values() for n in page.gotos(code)]
+    # Where the app starts, then the way the menu has them.
+    menu = [desk.first.name.lower()] if desk.first else []
+    menu += [n.lower() for code in desk.parts.values() for n in page.gotos(code)]
     screens = sorted(desk.chosen, key=lambda s: menu.index(s.name.lower()) if s.name.lower() in menu else len(menu))
     for i, s in enumerate(screens):
         shutil.copyfile(desk.folder / "shots" / s.shot, folder / f"{i}.jpg")

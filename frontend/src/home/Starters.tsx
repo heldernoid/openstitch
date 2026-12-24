@@ -24,7 +24,7 @@ export function Starters(): ReactElement | null {
   return (
     <section>
       <h2>Start from something finished</h2>
-      <p>Made here by the agent. Open one and it’s yours to use, change and export.</p>
+      <p>Drawn by the agent, tidied by hand. Open one and it’s yours to use, change and export.</p>
       <div className="starters">
         {starters.map((s) => (
           <button type="button" key={s.id} className="starter" disabled={Boolean(opening)} onClick={() => void open(s)}>

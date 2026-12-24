@@ -32,7 +32,7 @@ async def browser(desk: Desk, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[
 
 
 def test_there_are_some_and_a_picture_of_every_screen() -> None:
-    assert len(NAMES) >= 4
+    assert len(NAMES) >= 8
     for s in starters.all_starters():
         assert s["about"] and s["shots"]
         for i in range(s["screens"]):
