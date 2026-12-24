@@ -8,7 +8,7 @@ A design agent that runs on somebody's own computer. They say what an app should
 
 | Part | With |
 |---|---|
-| Frontend | React 18, TypeScript, Vite, Zustand, @xyflow/react, CodeMirror 6, plain CSS |
+| Frontend | React 19, TypeScript, Vite, Zustand, @xyflow/react, CodeMirror 6, plain CSS |
 | Backend | FastAPI, Python 3.11+, SQLite (aiosqlite), Playwright |
 | Models | Ollama, llama.cpp and OpenRouter (tested), other servers that speak like OpenAI, OpenAI, Anthropic, Gemini |
 

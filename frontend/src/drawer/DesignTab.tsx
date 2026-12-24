@@ -39,7 +39,7 @@ function triple(hex: string): string {
 
 function ColorRow({ name, value, onTry, onKeep }: { name: string; value: string; onTry: (v: string) => void; onKeep: (v: string) => void }): ReactElement {
   const [now, setNow] = useState(value)
-  const timer = useRef<ReturnType<typeof setTimeout>>()
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => setNow(value), [value])
   function change(next: string) {
     setNow(next)

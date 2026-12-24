@@ -13,7 +13,7 @@
   <a href="https://github.com/heldernoid/openstitch/actions/workflows/scan.yml"><img src="https://github.com/heldernoid/openstitch/actions/workflows/scan.yml/badge.svg?branch=main" alt="Daily scan for vulnerabilities"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/heldernoid/openstitch?color=2f6f5e" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/python-3.11+-3776ab?logo=python&logoColor=white" alt="Python 3.11 or newer">
-  <img src="https://img.shields.io/badge/react-18-149eca?logo=react&logoColor=white" alt="React 18">
+  <img src="https://img.shields.io/badge/react-19-149eca?logo=react&logoColor=white" alt="React 19">
   <a href="#models"><img src="https://img.shields.io/badge/runs_with-Ollama_%7C_llama.cpp_%7C_OpenAI_compatible-1b1613" alt="Runs with Ollama, llama.cpp and OpenAI compatible servers"></a>
 </p>
 
