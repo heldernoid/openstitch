@@ -17,18 +17,18 @@
     "codemirror": "6.0.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zustand": "5.1.0"
+    "zustand": "5.1.1"
   },
   "devDependencies": {
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@typescript-eslint/eslint-plugin": "8.76.0",
-    "@typescript-eslint/parser": "8.76.0",
-    "@vitejs/plugin-react": "6.3.1",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@vitejs/plugin-react": "6.4.0",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "typescript": "5.9.3",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   },
   "packageManager": "pnpm@12.29.0"
